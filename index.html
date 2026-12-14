@@ -2474,6 +2474,21 @@ const PORTFOLIO = {
     for (let k = 0; k < TRACKS.length; k++) { const j = ((i + k * dir) % TRACKS.length + TRACKS.length) % TRACKS.length; if (!TRACKS[j].blocked) return j; }
     return -1;
   }
+  // some SoundCloud tracks only stream DRM-encrypted: browsers without a DRM module (some in-app/embedded browsers) can't play them
+  let drmOK = null;
+  (async () => {
+    const cfg = [{ initDataTypes: ["cenc"], audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"' }] }];
+    for (const k of ["com.widevine.alpha", "com.microsoft.playready", "com.apple.fps.1_0", "com.apple.fps"]) {
+      try { if (navigator.requestMediaKeySystemAccess) { await navigator.requestMediaKeySystemAccess(k, cfg); drmOK = true; return; } } catch (e) {}
+    }
+    drmOK = !!window.WebKitMediaKeys;   // older Safari
+  })();
+  const drmOnly = (s) => { const tr = (s && s.media && s.media.transcodings) || []; return tr.length > 0 && tr.every((x) => /encrypted/.test((x.format && x.format.protocol) || "")); };
+  function skipSong(song, i) {
+    song.blocked = true;
+    if (song === loopSong) { loopSong = null; scPlay(idx); return; }
+    renderTrack(); scPlay(i + lastDir, lastDir);
+  }
   let playTimer = 0, lastDir = 1;
   function scPlay(i, dir = 1) {
     lastDir = dir;
@@ -2492,17 +2507,19 @@ const PORTFOLIO = {
         if (d !== decks[cur] || d.song !== song) return;
         d.w.getCurrentSound((s) => {
           // blocked in this country, or only a 30s preview: skip it so everyone gets full songs
-          if (!s || s.policy === "BLOCK" || s.policy === "SNIP" || (s.full_duration && s.duration && s.full_duration - s.duration > 5000)) {
-            song.blocked = true;
-            if (song === loopSong) { loopSong = null; scPlay(idx); return; }   // can't stream it here: keep the playlist going
-            renderTrack(); scPlay(i + lastDir, lastDir); return;
+          if (!s || s.policy === "BLOCK" || s.policy === "SNIP" || (s.full_duration && s.duration && s.full_duration - s.duration > 5000) || (drmOK === false && drmOnly(s))) {
+            skipSong(song, i); return;   // can't stream it here: keep the playlist going
           }
           d.dur = s.duration || 0;
           const st = (song.start || 0) * 1000;
           d.seek = st && st < d.dur - (FADE + 2) * 1000 ? st : 0;
           setVol(d, 0); d.w.play();
           clearTimeout(playTimer);
-          playTimer = setTimeout(() => { if (!d.live && d === decks[cur]) { setPlaying(false); wantStart = true; } }, 1800);  // autoplay blocked
+          playTimer = setTimeout(() => {
+            if (d.live || d !== decks[cur] || d.song !== song) return;
+            if (userStarted) skipSong(song, i);              // sound is already unlocked, so this track just won't play here
+            else { setPlaying(false); wantStart = true; }    // autoplay blocked: the first click starts it
+          }, userStarted ? 5000 : 1800);
         });
       },
     });
