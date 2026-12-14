@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Draco — 3D Roblox Animator</title>
+<meta name="description" content="Draco — 3D Roblox animator. Animation showcase, goals and contact." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Pirata+One&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' fill='none' xmlns='http://www.w3.org/2000/svg'%3E  %3Cdefs%3E%3ClinearGradient id='lg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#cba6f7'/%3E%3Cstop offset='.55' stop-color='#89dceb'/%3E%3Cstop offset='1' stop-color='#fab387'/%3E%3C/linearGradient%3E%3C/defs%3E  %3Ccircle cx='16' cy='16' r='13.6' stroke='#cba6f7' stroke-width='1' stroke-dasharray='1.6 2.4' opacity='.8'/%3E  %3Ccircle cx='16' cy='16' r='10' stroke='#89b4fa' stroke-width='.8' opacity='.55'/%3E  %3Cpath d='M16 9.5l1.1 4.4 4.4 1.1-4.4 1.1-1.1 4.4-1.1-4.4-4.4-1.1 4.4-1.1z' transform='rotate(45 16 16)' fill='#f9e2af' opacity='.9'/%3E  %3Cpath d='M16 1.8l2.2 11.9 11.9 2.3-11.9 2.2L16 30.2l-2.2-12L1.8 16l12-2.3z' fill='url(#lg)'/%3E  %3Ccircle cx='16' cy='16' r='1.7' fill='#11111b'/%3E  %3Ccircle cx='6.4' cy='6.4' r='1.1' fill='#f9e2af'/%3E%3Ccircle cx='25.6' cy='25.6' r='1.1' fill='#f9e2af'/%3E  %3Ccircle cx='25.6' cy='6.4' r='.8' fill='#89dceb'/%3E%3Ccircle cx='6.4' cy='25.6' r='.8' fill='#89dceb'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #0d0d17;
+    --bg-2: #11111b;
+    --surface: #181825;
+    --surface-2: #1e1e2e;
+    --line: rgba(205, 214, 244, 0.09);
+    --line-2: rgba(205, 214, 244, 0.16);
+    --text: #cdd6f4;
+    --muted: #8f95b2;
+    --mauve: #cba6f7;
+    --blue: #89b4fa;
+    --sky: #89dceb;
+    --peach: #fab387;
+    --gold: #f9e2af;
+    --red: #f38ba8;
+    --display: "Unbounded", system-ui, sans-serif;
+    --body: "Space Grotesk", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --radius: 18px;
+    --wave: linear-gradient(100deg, var(--mauve), var(--blue), var(--sky), var(--peach), var(--mauve));
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  html.fine-cursor, html.fine-cursor * { cursor: none !important; }
+  ::selection { background: var(--mauve); color: var(--bg-2); }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  /* ---------- layers ---------- */
+  #bg, #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+  #bg { z-index: 0; }
+  #fx { z-index: 60; }
+  .veil {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse 60% 70% at 50% 42%, rgba(13,13,23,0.62), rgba(13,13,23,0.2) 70%, transparent);
+  }
+  main, header, footer { position: relative; z-index: 2; }
+
+  /* ---------- nav ---------- */
+  .nav {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    width: min(1120px, calc(100% - 32px));
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px 10px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(17, 17, 27, 0.88);
+    z-index: 50;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; letter-spacing: 0.08em; font-size: 15px; }
+  .logo svg { width: 28px; height: 28px; transition: transform .8s cubic-bezier(.3,1.6,.4,1); }
+  .logo:hover svg { transform: rotate(135deg) scale(1.12); }
+  .nav-links { display: flex; gap: 4px; font-size: 14px; }
+  .nav-links a { padding: 8px 14px; border-radius: 999px; color: var(--muted); transition: color .2s, background .2s; }
+  .nav-links a:hover { color: var(--text); background: rgba(205,214,244,0.06); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 22px; border-radius: 999px;
+    font-family: var(--body); font-weight: 600; font-size: 15px;
+    border: 1px solid var(--line-2); background: rgba(205,214,244,0.04); color: var(--text);
+    transition: background .25s, border-color .25s, box-shadow .25s;
+    will-change: transform;
+  }
+  .btn:hover { border-color: var(--mauve); box-shadow: 0 0 0 4px rgba(203,166,247,0.12); }
+  .btn.primary { background: var(--text); color: var(--bg-2); border-color: transparent; }
+  .btn.primary:hover { background: var(--mauve); box-shadow: 0 10px 40px -10px rgba(203,166,247,0.7); }
+  .btn.small { padding: 9px 16px; font-size: 14px; }
+  .btn .arrow { transition: transform .25s; }
+  .btn:hover .arrow { transform: translateX(3px) rotate(-8deg); }
+
+  /* ---------- shared ---------- */
+  .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+  section { padding: 120px 0; }
+  .mono { font-family: var(--mono); }
+  .kicker { font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+  .kicker b { color: var(--mauve); font-weight: 600; }
+  .title {
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(36px, 6vw, 72px); line-height: 1.02; letter-spacing: -0.02em;
+    margin: 14px 0 18px;
+  }
+  .title em { font-style: normal; background: var(--wave); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); max-width: 560px; font-size: 18px; }
+  @keyframes wave { to { background-position: 300% 0; } }
+
+  /* slash reveal for headings */
+  .slash { clip-path: polygon(0 0, 0 0, -20% 100%, -20% 100%); transition: clip-path 0.9s cubic-bezier(.7,0,.2,1); }
+  .slash.in { clip-path: polygon(0 0, 130% 0, 110% 100%, -20% 100%); }
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ---------- hero ---------- */
+  .hero { min-height: 100vh; display: grid; place-items: center; position: relative; padding: 140px 0 90px; overflow: hidden; }
+  #field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .hero-inner { position: relative; z-index: 1; text-align: center; width: min(1000px, calc(100% - 40px)); }
+  .hello { font-family: var(--display); font-weight: 600; font-size: clamp(18px, 2.2vw, 24px); color: var(--muted); margin: 18px 0 0; }
+  .hello strong { color: var(--text); font-weight: 600; }
+  .draco {
+    font-family: var(--display); font-weight: 900;
+    font-size: clamp(84px, 19vw, 250px); line-height: 0.88; letter-spacing: -0.04em;
+    margin: 8px 0 6px; display: flex; justify-content: center; user-select: none;
+  }
+  .draco span {
+    display: inline-block;
+    background: var(--wave); background-size: 500% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    transition: transform .5s cubic-bezier(.3,1.8,.4,1);
+  }
+  .draco span:nth-child(1) { background-position: 0% 0; } .draco span:nth-child(2) { background-position: 22% 0; } .draco span:nth-child(3) { background-position: 45% 0; } .draco span:nth-child(4) { background-position: 68% 0; } .draco span:nth-child(5) { background-position: 90% 0; }
+  .draco span:hover { transform: translateY(-18px) rotate(-6deg) scale(1.06); }
+  .hero-inner::before { content: ""; position: absolute; left: 10%; right: 10%; top: 12%; height: 42%; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(203,166,247,0.16), transparent 70%); }
+  .aka { font-family: var(--mono); font-size: 14px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; }
+  .aka i { font-style: normal; color: var(--gold); }
+  .lede { font-size: clamp(17px, 1.6vw, 20px); color: var(--text); opacity: .85; max-width: 600px; margin: 22px auto 34px; }
+  .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .stats { display: flex; justify-content: center; gap: clamp(24px, 6vw, 72px); margin-top: 64px; flex-wrap: wrap; }
+  .stat .n { font-family: var(--display); font-weight: 800; font-size: clamp(26px, 3vw, 36px); }
+  .stat .l { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+  .don {
+    position: absolute; z-index: 1; font-family: var(--display); font-weight: 900;
+    font-size: clamp(40px, 6vw, 84px); color: transparent; -webkit-text-stroke: 1.5px rgba(249,226,175,0.35);
+    writing-mode: vertical-rl; text-orientation: upright; letter-spacing: -0.05em; pointer-events: none;
+    animation: don 6s ease-in-out infinite;
+  }
+  .don.l { left: 5%; top: 24%; }
+  .don.r { right: 5%; bottom: 18%; animation-delay: -3s; -webkit-text-stroke-color: rgba(203,166,247,0.35); }
+  @keyframes don { 0%, 100% { transform: scale(1) rotate(-4deg); } 8% { transform: scale(1.18) rotate(3deg); } 16% { transform: scale(1) rotate(-4deg); } }
+  .scroll-hint { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 1; font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .2em; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .scroll-hint::after { content: ""; width: 1px; height: 38px; background: linear-gradient(var(--mauve), transparent); animation: drip 2s ease-in-out infinite; transform-origin: top; }
+  @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* ---------- marquee ---------- */
+  .marquee { position: relative; z-index: 2; overflow: hidden; border-block: 1px solid var(--line); background: rgba(17,17,27,0.7); transform: rotate(-2deg) scale(1.04); margin: 10px 0; }
+  .marquee .track { display: flex; width: max-content; animation: marq 32s linear infinite; }
+  .marquee span { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3vw, 36px); padding: 16px 0; white-space: nowrap; letter-spacing: .02em; }
+  .marquee span i { font-style: normal; color: var(--gold); margin: 0 28px; }
+  .marquee span:nth-child(even) { color: transparent; -webkit-text-stroke: 1px var(--text); }
+  @keyframes marq { to { transform: translateX(-50%); } }
+
+  /* ---------- about / wanted ---------- */
+  .about-grid { display: grid; grid-template-columns: 380px 1fr; gap: 72px; align-items: center; }
+  .wanted {
+    position: relative; padding: 26px 26px 22px; border-radius: 6px;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(120,80,30,0.18), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(120,80,30,0.22), transparent 45%),
+      linear-gradient(180deg, #efe2c4, #e2cfa6);
+    color: #3a2714; text-align: center;
+    box-shadow: 0 30px 80px -30px rgba(0,0,0,0.8), inset 0 0 60px rgba(110,70,20,0.35);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  /* flip card: wrapper tilts, inner flips, two faces */
+  .poster { perspective: 1400px; transition: transform .5s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  .poster-inner { position: relative; transform-style: preserve-3d; transform: rotate(-3deg); transition: transform 1s cubic-bezier(.3,1.35,.35,1); }
+  .poster:hover .poster-inner { transform: rotate(0deg) scale(1.02); }
+  .poster.flipped .poster-inner { transform: rotate(2deg) rotateY(180deg); }
+  .poster.flipping .poster-inner { animation: hop 1s cubic-bezier(.3,1.35,.35,1); }
+  @keyframes hop { 40% { scale: 1.08; translate: 0 -18px; } }
+  .wanted.back { position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 34px 26px; }
+  .wanted.back h3 { font-size: 58px; margin: 0 0 6px; }
+  .wanted.back .lead { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .75; margin: 0 0 6px; }
+  .contact-row {
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    padding: 12px 14px; border: 2px solid #3a2714; border-radius: 4px;
+    background: rgba(58,39,20,0.06);
+    opacity: 0; transform: translateY(16px) rotate(-2deg) scale(.9);
+    transition: opacity .45s ease, transform .6s cubic-bezier(.3,1.8,.4,1), background .2s;
+  }
+  .poster.flipped .contact-row { opacity: 1; transform: none; }
+  .poster.flipped .contact-row.r1 { transition-delay: .55s; }
+  .poster.flipped .contact-row.r2 { transition-delay: .85s; }
+  .poster.flipped .contact-row.r3 { transition-delay: 1.15s; }
+  button.contact-row { font: inherit; color: inherit; width: 100%; }
+  .contact-row:hover { background: rgba(58,39,20,0.14); }
+  .contact-row svg { width: 30px; height: 30px; flex: none; }
+  .contact-row small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+  .contact-row b { font-family: "Pirata One", serif; font-weight: 400; font-size: 28px; line-height: 1; }
+  .contact-row .go { margin-left: auto; font-family: var(--mono); font-size: 11px; opacity: .7; }
+  .flip-hint { margin-top: 18px; text-align: center; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .flip-hint i { font-style: normal; color: var(--gold); }
+  .wanted::before { content: ""; position: absolute; top: 10px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f38ba8, #8b2442); box-shadow: 0 3px 6px rgba(0,0,0,.5); }
+  .wanted h3 { font-family: "Pirata One", serif; font-weight: 400; font-size: 76px; line-height: .9; margin: 10px 0 12px; letter-spacing: .02em; }
+  .wanted .photo { aspect-ratio: 1.15; border: 3px solid #3a2714; background: #2a2016; position: relative; overflow: hidden; }
+  .wanted .photo img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.25) contrast(1.05); }
+  .wanted .photo .fallback { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 92px; color: #e2cfa6; }
+  .wanted .doa { font-family: "Pirata One", serif; font-size: 30px; letter-spacing: .06em; margin: 12px 0 0; line-height: 1; }
+  .wanted .name { font-family: "Pirata One", serif; font-size: 52px; line-height: 1; margin: 6px 0 2px; }
+  .wanted .bounty { font-family: "Pirata One", serif; font-size: 34px; line-height: 1; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .wanted .bounty b { font-family: var(--display); font-weight: 800; font-size: 26px; }
+  .wanted .fine { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; opacity: .7; margin-top: 10px; text-transform: uppercase; }
+  .info { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 30px; }
+  .info div { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: rgba(24,24,37,0.6); }
+  .info dt { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; }
+  .info dd { margin: 2px 0 0; font-weight: 600; }
+  .info dd .g { color: var(--gold); }
+
+  /* ---------- work ---------- */
+  .head-row { display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 48px; }
+  .grid-work { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+  .card {
+    --mx: 50%; --my: 50%;
+    position: relative; border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--line); background: var(--surface);
+    transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .3s;
+    will-change: transform;
+  }
+  .card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(420px circle at var(--mx) var(--my), rgba(203,166,247,0.16), transparent 45%); opacity: 0; transition: opacity .3s; }
+  .card:hover { border-color: var(--line-2); }
+  .card:hover::after { opacity: 1; }
+  .w-6 { grid-column: span 6; } .w-4 { grid-column: span 4; } .w-2 { grid-column: span 2; } .w-3 { grid-column: span 3; }
+  .card { cursor: pointer; }
+
+  /* bounty backdrop: lives OUTSIDE the card, framing it like a wanted board */
+  .work {
+    position: relative; container-type: inline-size; padding: 14px 20px 16px; border-radius: 26px;
+    border: 1px solid rgba(249,226,175,0.16);
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 45%, rgba(249,226,175,0.10), transparent 75%),
+      repeating-conic-gradient(from 0deg at 50% 45%, rgba(249,226,175,0.05) 0deg 5deg, transparent 5deg 12deg),
+      #100f19;
+    transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .3s; will-change: transform;
+  }
+  .work:hover { border-color: rgba(249,226,175,0.34); }
+  .work::before, .work::after { content: ""; position: absolute; width: 22px; height: 22px; border: 2px solid rgba(249,226,175,0.5); pointer-events: none; }
+  .work::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; }
+  .work::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
+  .work-bg { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+  .work-bg .w { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: "Pirata One", serif; font-size: 34cqw; line-height: 1; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(249,226,175,0.12); transition: -webkit-text-stroke-color .4s; }
+  .work:hover .work-bg .w { -webkit-text-stroke-color: rgba(249,226,175,0.24); }
+  .work-top, .work-bottom { position: relative; display: flex; align-items: center; gap: 14px; }
+  .work-top { margin: 0 6px 12px; }
+  .work-bottom { margin: 14px 6px 0; min-height: 44px; }
+  .work-top .wt { font-family: "Pirata One", serif; font-size: 28px; line-height: 1; color: var(--gold); letter-spacing: .04em; }
+  .work-top .rule { flex: 1; height: 0; border-top: 2px dotted rgba(249,226,175,0.3); }
+  .work-top .no, .work-bottom .doa { font-family: var(--mono); font-size: 10px; letter-spacing: .3em; color: rgba(249,226,175,0.55); text-transform: uppercase; }
+  .work-bottom .doa { flex: 1; }
+  .work .card { position: relative; z-index: 1; }
+  .thumb.frame { aspect-ratio: 1280 / 604; border-radius: 0; background: #000; }
+  .work:hover .thumb.frame video { transform: scale(1.02); }
+  .plate { position: relative; text-align: right; line-height: 1; padding: 7px 14px 8px; border-radius: 4px;
+    background: linear-gradient(180deg, #efe2c4, #dcc69a); color: #3a2714; transform: rotate(-2deg); box-shadow: 0 12px 26px -8px rgba(0,0,0,0.85); transition: transform .5s cubic-bezier(.3,1.8,.4,1); }
+  .work:hover .plate { transform: rotate(2deg) scale(1.06); }
+  .plate small { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: .22em; opacity: .7; margin-bottom: 2px; }
+  .plate b { font-family: "Pirata One", serif; font-weight: 400; font-size: 24px; }
+  .w-3 .plate b { font-size: 21px; }
+
+  /* timeline HUD under each animation */
+  .hud { display: flex; align-items: center; gap: 14px; padding: 12px 18px; font-family: var(--mono); font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line); background: rgba(13,13,23,0.55); }
+  .hud .live { display: inline-flex; align-items: center; gap: 7px; letter-spacing: .14em; color: var(--text); min-width: 74px; }
+  .hud .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .hud .live.on i { background: var(--red); box-shadow: 0 0 8px var(--red); animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .tl { position: relative; flex: 1; height: 20px; }
+  .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--line-2); border-radius: 2px; }
+  .tl-fill { position: absolute; left: 0; top: 50%; height: 2px; margin-top: -1px; width: 0; background: linear-gradient(90deg, var(--mauve), var(--sky)); border-radius: 2px; }
+  .tl .kf { position: absolute; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; transform: rotate(45deg); background: var(--gold); opacity: .45; transition: opacity .2s, transform .2s; }
+  .tl .kf.hit { opacity: 1; transform: rotate(45deg) scale(1.4); }
+  .tl-head { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(203,166,247,0.3), 0 0 12px var(--mauve); }
+  .hud .tc { color: var(--text); min-width: 92px; text-align: right; }
+  .hud .fps { padding: 3px 9px; border: 1px solid var(--line-2); border-radius: 999px; }
+
+  /* intro splash */
+  #intro { position: fixed; inset: 0; z-index: 56; display: grid; place-items: center; text-align: center; padding: 24px;
+    background: radial-gradient(circle at 50% 45%, rgba(30,30,46,0.94), rgba(9,9,16,0.99) 70%);
+    transition: opacity .9s ease, visibility .9s; }
+  #intro.gone { opacity: 0; visibility: hidden; }
+  #intro .mark { width: 110px; height: 110px; margin: 0 auto 18px; animation: spinSlow 14s linear infinite; filter: drop-shadow(0 0 24px rgba(203,166,247,0.5)); }
+  #intro .mark svg { width: 100%; height: 100%; }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  #intro h2 { font-family: var(--display); font-weight: 900; font-size: clamp(48px, 9vw, 110px); line-height: .9; letter-spacing: -0.04em; margin: 0; background: var(--wave); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #intro p { font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 14px 0 30px; }
+  #intro .skip { display: block; margin: 18px auto 0; background: none; border: 0; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-decoration: underline; text-underline-offset: 4px; }
+
+  /* music player */
+  #player { position: fixed; left: 16px; bottom: 16px; z-index: 52; width: 310px; max-width: calc(100% - 32px);
+    border: 1px solid var(--line-2); border-radius: 20px; background: rgba(17,17,27,0.94);
+    padding: 10px; transform: translateY(150%); transition: transform .8s cubic-bezier(.3,1.35,.4,1); box-shadow: 0 20px 60px -20px rgba(0,0,0,.8); }
+  #player.show { transform: none; }
+  .pl-row { display: flex; align-items: center; gap: 10px; }
+  .pl-cover { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid var(--line-2); animation: spinSlow 6s linear infinite; animation-play-state: paused; }
+  #player.playing .pl-cover { animation-play-state: running; }
+  .pl-info { flex: 1; min-width: 0; }
+  .pl-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-sub { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 10px; }
+  .eq i { width: 2px; height: 10px; transform: scaleY(.3); transform-origin: bottom; background: var(--mauve); border-radius: 1px; }
+  #player.playing .eq i { animation: eq .8s ease-in-out infinite alternate; }
+  .eq i:nth-child(2) { animation-delay: -.3s !important; } .eq i:nth-child(3) { animation-delay: -.55s !important; } .eq i:nth-child(4) { animation-delay: -.15s !important; }
+  @keyframes eq { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+  .pl-btns { display: flex; gap: 4px; }
+  .pl-btns button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--text); font-size: 12px; display: grid; place-items: center; transition: background .2s, border-color .2s, transform .3s cubic-bezier(.3,1.8,.4,1); }
+  .pl-btns button:hover { background: rgba(203,166,247,.15); border-color: var(--mauve); transform: scale(1.1); }
+  .pl-btns .pp { background: var(--text); color: var(--bg); border-color: transparent; }
+  .pl-btns .pp:hover { background: var(--mauve); }
+  .pl-panel { max-height: 0; overflow: hidden; transition: max-height .6s cubic-bezier(.3,1,.4,1); }
+  #player.open .pl-panel { max-height: 420px; }
+  .pl-list { list-style: none; margin: 10px 0 8px; padding: 0; }
+  .pl-list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; font-size: 13px; color: var(--muted); }
+  .pl-list li:hover { background: rgba(205,214,244,.06); color: var(--text); }
+  .pl-list li.on { color: var(--text); background: rgba(203,166,247,.12); }
+  .pl-list li img { width: 28px; height: 28px; border-radius: 6px; }
+  .pl-list li span { flex: 1; }
+  .pl-list li small { font-family: var(--mono); font-size: 10px; }
+  .pl-embed { border-radius: 12px; overflow: hidden; height: 80px; }
+  .pl-embed iframe { display: block; }
+  .pl-hint { display: none; margin: 0 4px 8px; font-size: 12px; color: var(--gold); }
+  #player.blocked .pl-hint { display: block; }
+
+  /* ---------- Draco University ---------- */
+  .uni { padding: 60px 0 160px; overflow: hidden; }
+  .desk { position: relative; max-width: 900px; margin: 44px auto 0; }
+  .paper { position: absolute; inset: 0; border-radius: 4px; box-shadow: 0 30px 70px -30px rgba(0,0,0,.85); }
+  .paper.p3 { background: #e5dfcf; transform: rotate(4.5deg) translate(14px, 10px); }
+  .paper.p2 { background: #ece6d7; transform: rotate(-3deg) translate(-10px, 6px); }
+  .paper.main { position: relative; inset: auto; transform: rotate(-0.8deg); padding: 58px 60px 64px 116px; color: #262a44;
+    background:
+      linear-gradient(90deg, transparent 86px, rgba(243,139,168,.8) 86px 88px, transparent 88px),
+      repeating-linear-gradient(180deg, transparent 0 31px, rgba(137,180,250,.5) 31px 32px),
+      #f7f3e9;
+    background-position: 0 0, 0 22px, 0 0; }
+  .holes { position: absolute; left: 30px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; }
+  .holes i { width: 20px; height: 20px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 2px 4px rgba(0,0,0,.6); }
+  .hand { font-family: "Caveat", cursive; }
+  .uni .date { font-size: 24px; color: #5a5f86; margin: 0; transform: rotate(-1deg); }
+  .uni-title { position: relative; font-family: var(--display); font-weight: 900; font-size: clamp(38px, 6.8vw, 84px); line-height: .95; letter-spacing: -0.03em; margin: 4px 0 6px; color: #1e2033; }
+  .uni-title span { color: transparent; -webkit-text-stroke: 2px #1e2033; }
+  .uni-title svg { position: absolute; left: 0; bottom: -14px; width: 70%; height: 22px; overflow: visible; }
+  .draw path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s cubic-bezier(.6,0,.2,1) .3s; }
+  .desk.in .draw path { stroke-dashoffset: 0; }
+  .notes { list-style: none; padding: 0; margin: 30px 0 0; font-size: 28px; line-height: 32px; color: #2f3a8a; }
+  .notes li::before { content: "✓ "; color: #d20f39; }
+  .grade { position: absolute; right: 54px; top: 46px; width: 104px; height: 104px; display: grid; place-items: center; font-size: 62px; font-weight: 700; color: #d20f39; transform: rotate(-12deg); }
+  .grade svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .doodle { position: absolute; right: 90px; bottom: 150px; width: 70px; height: 70px; overflow: visible; }
+
+  .hallpass { position: relative; display: inline-flex; flex-direction: column; gap: 2px; margin-top: 34px; padding: 16px 24px 18px; background: #f9e2af; color: #3a2714;
+    box-shadow: 0 14px 30px -12px rgba(0,0,0,.55); transform: rotate(1.5deg); transition: transform .5s cubic-bezier(.3,1.8,.4,1), box-shadow .3s; }
+  .hallpass::before { content: ""; position: absolute; top: -10px; left: 50%; width: 80px; height: 22px; margin-left: -40px; background: rgba(205,214,244,.55); transform: rotate(-3deg); }
+  .hallpass small { font-family: var(--mono); font-size: 10px; letter-spacing: .2em; opacity: .7; }
+  .hallpass b { font-family: "Caveat", cursive; font-size: 38px; line-height: 1; }
+  .hallpass .uline { position: absolute; left: 18px; right: 18px; bottom: 6px; height: 12px; width: calc(100% - 36px); overflow: visible; }
+  .hallpass .uline path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .6s ease; }
+  .hallpass:hover { transform: rotate(-1.5deg) translateY(-8px) scale(1.05); box-shadow: 0 26px 44px -14px rgba(0,0,0,.6); }
+  .hallpass:hover .uline path { stroke-dashoffset: 0; }
+  .hallpass .stamp { position: absolute; right: -26px; top: -22px; padding: 4px 12px; border: 3px solid #d20f39; border-radius: 6px; color: #d20f39; font-family: var(--display); font-weight: 900; font-size: 16px; letter-spacing: .06em; background: rgba(247,243,233,.6); opacity: 0; transform: rotate(-14deg) scale(2.6); pointer-events: none; }
+  .hallpass.stamped .stamp { animation: stamp .55s cubic-bezier(.2,1.6,.4,1) forwards; }
+  .hallpass.stamped { animation: thud .45s ease; }
+  @keyframes stamp { 0% { opacity: 0; transform: rotate(-14deg) scale(2.6); } 55% { opacity: 1; transform: rotate(-14deg) scale(.9); } 100% { opacity: 1; transform: rotate(-14deg) scale(1); } }
+  @keyframes thud { 30% { transform: rotate(1.5deg) scale(.94); } 60% { transform: rotate(-1deg) scale(1.03); } }
+  .bit { position: absolute; left: 50%; top: 50%; width: 10px; height: 7px; pointer-events: none; animation: bit .9s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes bit { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+
+  .pencil { position: absolute; right: -40px; bottom: 70px; width: 320px; transform: rotate(-24deg); filter: drop-shadow(0 14px 14px rgba(0,0,0,.45)); transition: transform .6s cubic-bezier(.3,1.6,.4,1); }
+  .desk.writing .pencil { animation: write .5s ease-in-out infinite; }
+  @keyframes write { 0%, 100% { transform: rotate(-24deg) translate(0, 0); } 25% { transform: rotate(-22deg) translate(-12px, 5px); } 50% { transform: rotate(-25deg) translate(-4px, -3px); } 75% { transform: rotate(-23deg) translate(-16px, 3px); } }
+  .eraser { position: absolute; left: -36px; bottom: -26px; width: 120px; transform: rotate(16deg); filter: drop-shadow(0 12px 12px rgba(0,0,0,.45)); transition: transform .4s cubic-bezier(.3,1.8,.4,1); }
+  .eraser:hover { animation: rub .35s ease-in-out 3; }
+  @keyframes rub { 0%, 100% { transform: rotate(16deg) translateX(0); } 50% { transform: rotate(12deg) translateX(18px); } }
+  .crumbs i { position: absolute; width: 5px; height: 4px; border-radius: 2px; background: #f5a3b8; }
+
+  @media (max-width: 700px) {
+    .paper.main { padding: 44px 22px 48px 64px; background: linear-gradient(90deg, transparent 50px, rgba(243,139,168,.8) 50px 52px, transparent 52px), repeating-linear-gradient(180deg, transparent 0 31px, rgba(137,180,250,.5) 31px 32px), #f7f3e9; }
+    .holes { left: 14px; } .holes i { width: 14px; height: 14px; }
+    .grade { right: 10px; top: 10px; width: 70px; height: 70px; font-size: 40px; }
+    .pencil { width: 200px; right: -50px; bottom: -30px; }
+    .hud .fps, .doodle { display: none; }
+    .stage { padding: 16px 16px 34px; }
+    #player { width: auto; right: 16px; }
+  }
+
+  /* lightbox */
+  .lightbox { position: fixed; inset: 0; z-index: 58; display: grid; place-items: center; padding: 4vw; background: rgba(9,9,16,0.92); opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .lightbox.open { opacity: 1; pointer-events: auto; }
+  .lightbox video { width: min(1280px, 100%); max-height: 84vh; border-radius: 16px; border: 1px solid var(--line-2); box-shadow: 0 40px 120px -30px rgba(203,166,247,.45); transform: scale(.94); transition: transform .5s cubic-bezier(.3,1.5,.4,1); background: #000; }
+  .lightbox.open video { transform: none; }
+  .lightbox .close { position: absolute; top: 22px; right: 22px; }
+
+  /* inverted hover cursor */
+  #invert { position: fixed; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: #fff; mix-blend-mode: difference; pointer-events: none; z-index: 59; transform: scale(0); will-change: transform; }
+  .thumb { aspect-ratio: 16 / 10; position: relative; overflow: hidden; background: #0f0f19; }
+  .w-2 .thumb { aspect-ratio: auto; height: 100%; min-height: 220px; }
+  .w-2 { display: flex; flex-direction: column; }
+  .w-2 .thumb { flex: 1; }
+  .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .card:hover .thumb img, .card:hover .thumb video { transform: scale(1.05); }
+  .thumb pre { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; line-height: 1.05; color: var(--mauve); opacity: .75; white-space: pre; overflow: hidden; }
+  .thumb .tag { position: absolute; top: 12px; left: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; background: rgba(13,13,23,0.8); border: 1px solid var(--line-2); }
+  .thumb .play { position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--text); color: var(--bg); transform: scale(.6); opacity: 0; transition: .35s cubic-bezier(.3,1.6,.4,1); }
+  .card:hover .play { transform: scale(1); opacity: 1; }
+  .meta { padding: 16px 18px 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .meta h4 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+  .meta p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  .meta .yr { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  /* ---------- goals / route ---------- */
+  .route { position: relative; margin-top: 56px; padding-left: 64px; }
+  .route::before { content: ""; position: absolute; left: 22px; top: 8px; bottom: 8px; width: 2px; background-image: linear-gradient(var(--line-2) 50%, transparent 0); background-size: 2px 12px; }
+  .route-fill { position: absolute; left: 22px; top: 8px; width: 2px; height: 0; background: linear-gradient(var(--mauve), var(--sky)); box-shadow: 0 0 14px var(--mauve); }
+  .route-ship { position: absolute; left: 6px; top: 0; width: 34px; height: 34px; transform: translateY(-50%); filter: drop-shadow(0 0 10px rgba(203,166,247,.6)); }
+  .island { position: relative; padding: 4px 0 44px; }
+  .island::before { content: ""; position: absolute; left: -50px; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line-2); transition: .4s; }
+  .island.done::before { background: var(--mauve); border-color: var(--mauve); box-shadow: 0 0 0 6px rgba(203,166,247,.15); }
+  .island.now::before { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 6px rgba(249,226,175,.15); animation: pulse 1.8s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 12px rgba(249,226,175,0); } }
+  .island .st { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .island.done .st { color: var(--mauve); } .island.now .st { color: var(--gold); }
+  .island h4 { margin: 4px 0 4px; font-family: var(--display); font-weight: 600; font-size: clamp(20px, 2.4vw, 28px); letter-spacing: -0.01em; }
+  .island p { margin: 0; color: var(--muted); max-width: 560px; }
+
+  /* ---------- process ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 48px; }
+  .step { border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 26px 30px; background: rgba(24,24,37,0.65); position: relative; overflow: hidden; }
+  .step .num { font-family: var(--display); font-weight: 900; font-size: 64px; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--line-2); position: absolute; right: 18px; top: 14px; transition: -webkit-text-stroke-color .3s; }
+  .step:hover .num { -webkit-text-stroke-color: var(--mauve); }
+  .step h4 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 50px 0 8px; }
+  .step p { color: var(--muted); margin: 0; }
+
+  /* ---------- contact ---------- */
+  .contact { text-align: center; padding: 160px 0 120px; }
+  .contact .big { font-family: var(--display); font-weight: 900; font-size: clamp(48px, 10vw, 140px); line-height: .92; letter-spacing: -0.04em; margin: 18px 0 28px; }
+  .contact .big em { font-style: normal; background: var(--wave); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .handle { margin-top: 22px; font-family: var(--mono); color: var(--muted); font-size: 14px; }
+  .handle b { color: var(--text); font-weight: 600; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 36px; background: rgba(13,13,23,0.92); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  footer .wrap b { color: var(--gold); font-weight: 600; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px) {
+    .about-grid { grid-template-columns: 1fr; gap: 48px; }
+    .wanted { max-width: 360px; margin: 0 auto; }
+    .grid-work { grid-template-columns: 1fr 1fr; }
+    .w-6, .w-4, .w-3 { grid-column: span 2; } .w-2 { grid-column: span 1; }
+    .steps { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .don { display: none; }
+  }
+  @media (max-width: 560px) {
+    section { padding: 88px 0; }
+    .grid-work { grid-template-columns: 1fr; }
+    .w-6, .w-4, .w-3, .w-2 { grid-column: span 1; }
+    .info { grid-template-columns: 1fr; }
+    .route { padding-left: 52px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div id="invert" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+
+<div id="intro" role="dialog" aria-modal="true" aria-label="Welcome">
+  <div>
+    <div class="mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cba6f7"/><stop offset=".55" stop-color="#89dceb"/><stop offset="1" stop-color="#fab387"/></linearGradient></defs>
+      <circle cx="16" cy="16" r="13.6" stroke="#cba6f7" stroke-width="1" stroke-dasharray="1.6 2.4" opacity=".8"/>
+      <circle cx="16" cy="16" r="10" stroke="#89b4fa" stroke-width=".8" opacity=".55"/>
+      <path d="M16 9.5l1.1 4.4 4.4 1.1-4.4 1.1-1.1 4.4-1.1-4.4-4.4-1.1 4.4-1.1z" transform="rotate(45 16 16)" fill="#f9e2af" opacity=".9"/>
+      <path d="M16 1.8l2.2 11.9 11.9 2.3-11.9 2.2L16 30.2l-2.2-12L1.8 16l12-2.3z" fill="url(#lg2)"/>
+      <circle cx="16" cy="16" r="1.7" fill="#11111b"/>
+      <circle cx="6.4" cy="6.4" r="1.1" fill="#f9e2af"/><circle cx="25.6" cy="25.6" r="1.1" fill="#f9e2af"/>
+      <circle cx="25.6" cy="6.4" r=".8" fill="#89dceb"/><circle cx="6.4" cy="25.6" r=".8" fill="#89dceb"/>
+    </svg></div>
+    <h2>DRACO</h2>
+    <p>3D Roblox animator · click anywhere to set sail ♪</p>
+    <button class="btn primary magnetic" id="enterSound" type="button">Set sail <span class="arrow">→</span></button>
+  </div>
+</div>
+
+<div id="player" aria-label="Music player">
+  <div class="pl-row">
+    <img class="pl-cover" id="plCover" alt="" />
+    <div class="pl-info">
+      <div class="pl-title" id="plTitle">Draco's playlist</div>
+      <div class="pl-sub"><span class="eq"><i></i><i></i><i></i><i></i></span><span id="plIdx">1 / 5</span></div>
+    </div>
+    <div class="pl-btns">
+      <button type="button" id="plPrev" aria-label="Previous song"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+      <button type="button" class="pp" id="plPlay" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15L19.5 12z"/></svg></button>
+      <button type="button" id="plNext" aria-label="Next song"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+      <button type="button" id="plMore" aria-label="Show playlist" aria-expanded="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg></button>
+    </div>
+  </div>
+  <div class="pl-panel">
+    <ul class="pl-list" id="plList"></ul>
+    <p class="pl-hint">Your browser blocked autoplay. Press play on the Spotify player below.</p>
+    <div class="pl-embed"><div id="spEmbed"></div></div>
+  </div>
+</div>
+
+<header class="nav">
+  <a href="#top" class="logo" aria-label="Draco — home">
+    <!-- Draco's mark: a four-point star with orbit rings (original) -->
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cba6f7"/><stop offset=".55" stop-color="#89dceb"/><stop offset="1" stop-color="#fab387"/></linearGradient></defs>
+      <circle cx="16" cy="16" r="13.6" stroke="#cba6f7" stroke-width="1" stroke-dasharray="1.6 2.4" opacity=".8"/>
+      <circle cx="16" cy="16" r="10" stroke="#89b4fa" stroke-width=".8" opacity=".55"/>
+      <path d="M16 9.5l1.1 4.4 4.4 1.1-4.4 1.1-1.1 4.4-1.1-4.4-4.4-1.1 4.4-1.1z" transform="rotate(45 16 16)" fill="#f9e2af" opacity=".9"/>
+      <path d="M16 1.8l2.2 11.9 11.9 2.3-11.9 2.2L16 30.2l-2.2-12L1.8 16l12-2.3z" fill="url(#lg)"/>
+      <circle cx="16" cy="16" r="1.7" fill="#11111b"/>
+      <circle cx="6.4" cy="6.4" r="1.1" fill="#f9e2af"/><circle cx="25.6" cy="25.6" r="1.1" fill="#f9e2af"/>
+      <circle cx="25.6" cy="6.4" r=".8" fill="#89dceb"/><circle cx="6.4" cy="25.6" r=".8" fill="#89dceb"/>
+    </svg>
+    DRACO
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#about">About</a>
+    <a href="#work">Work</a>
+    <a href="#goals">Goals</a>
+  </nav>
+  <a class="btn small primary magnetic" href="https://discord.gg/5urcht9wns" target="_blank" rel="noopener">Join the crew <span class="arrow">→</span></a>
+</header>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="don l" aria-hidden="true">ドン!!</div>
+    <div class="don r" aria-hidden="true">ドン!!</div>
+    <div class="hero-inner">
+      <div class="kicker reveal">[ log 01 ] &nbsp;—&nbsp; <b>3D</b> · roblox animator</div>
+      <p class="hello reveal">Hello! I'm</p>
+      <h1 class="draco" aria-label="Draco"><span>D</span><span>R</span><span>A</span><span>C</span><span>O</span></h1>
+      <div class="aka reveal"><i>Roblox animator</i> · Throne of the Only King</div>
+      <p class="lede reveal">I make 3D Roblox animations with real weight, fast combat and big moments, chasing my own One Piece of motion one keyframe at a time.</p>
+      <div class="cta-row reveal">
+        <a class="btn primary magnetic" href="#work">See the work <span class="arrow">↘</span></a>
+        <a class="btn magnetic" href="https://discord.gg/5urcht9wns" target="_blank" rel="noopener">Discord portfolio <span class="arrow">→</span></a>
+      </div>
+      <div class="stats reveal">
+        <div class="stat"><div class="n" data-count="2673">0</div><div class="l">crew on discord</div></div>
+        <div class="stat"><div class="n" data-count-from="works">0</div><div class="l">animations shown</div></div>
+        <div class="stat"><div class="n">3D</div><div class="l">roblox · blender</div></div>
+      </div>
+    </div>
+    <div class="scroll-hint">SET SAIL</div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="track" id="marquee"></div></div>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about">
+    <div class="wrap about-grid">
+      <div>
+        <div class="poster reveal tilt" data-tilt="6" id="poster" role="button" tabindex="0" aria-pressed="false" aria-label="Wanted poster. Click to flip for contact info.">
+          <div class="poster-inner">
+            <div class="wanted front">
+              <h3>WANTED</h3>
+              <div class="photo">
+                <div class="fallback">D</div>
+                <img src="https://cdn.discordapp.com/avatars/1123687493154373632/4df065fc7262b9af5b91ca489fc2b78a.png?size=512" alt="Draco's avatar" onerror="this.remove()" />
+              </div>
+              <p class="doa">KEYFRAMED OR ALIVE</p>
+              <p class="name">"Draco"</p>
+              <p class="bounty">฿ <b data-count="2673000000">0</b>-</p>
+              <p class="fine">Roblox Animation Guild</p>
+            </div>
+            <div class="wanted back">
+              <h3>FIND ME</h3>
+              <p class="lead">last seen sailing these waters</p>
+              <button class="contact-row r1" type="button" data-copy="dracoseer">
+                <svg viewBox="0 0 24 24" fill="#3a2714" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.5 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18.1a19.8 19.8 0 0 0 6 3l1.3-2a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4-2 1 1.3 2a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.7-3.5-13.7ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4S9.2 15.3 8 15.3Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
+                <span><small>Discord</small><b>dracoseer</b></span><span class="go">copy</span>
+              </button>
+              <a class="contact-row r2" href="https://www.roblox.com/search/users?keyword=dracoaladdin" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="#3a2714" aria-hidden="true"><path d="M5.2 1 1 17.2 18.8 23 23 6.8 5.2 1Zm8.4 13.9-4.3-1.1 1.1-4.3 4.3 1.1-1.1 4.3Z"/></svg>
+                <span><small>Roblox</small><b>dracoaladdin</b></span><span class="go">visit →</span>
+              </a>
+              <a class="contact-row r3" href="https://www.youtube.com/@dracoaladdin" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="#3a2714" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+                <span><small>YouTube</small><b>@dracoaladdin</b></span><span class="go">watch →</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <p class="flip-hint reveal">click the poster to <i>flip it</i></p>
+      </div>
+      <div>
+        <div class="kicker reveal"><b>01</b> &nbsp;/ about</div>
+        <h2 class="title slash">They call me<br><em>Draco</em> on the seas.</h2>
+        <p class="sub reveal">I'm a 3D Roblox animator. I live for heavy hits, clean follow-through and the kind of timing that makes a moment land. I animate in Roblox Studio and Blender, and I run a crew of more than 2,600 people over on Discord.</p>
+        <dl class="info reveal">
+          <div><dt>Alias</dt><dd>Draco</dd></div>
+          <div><dt>Role</dt><dd>3D Roblox animator</dd></div>
+          <div><dt>Tools</dt><dd>Roblox Studio · Blender</dd></div>
+          <div><dt>Crew</dt><dd><span class="g">2,673</span> on Discord</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WORK ================= -->
+  <section id="work">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <div class="kicker reveal"><b>02</b> &nbsp;/ work</div>
+          <h2 class="title slash">Latest <em>creations</em></h2>
+          <p class="sub reveal">3D animation from Roblox Studio and Blender. Click any clip to watch it full size.</p>
+        </div>
+        <a class="btn magnetic reveal" href="https://discord.gg/5urcht9wns" target="_blank" rel="noopener">All work on Discord <span class="arrow">→</span></a>
+      </div>
+      <div class="grid-work" id="works"></div>
+    </div>
+  </section>
+
+  <!-- ================= GOALS ================= -->
+  <section id="goals">
+    <div class="wrap">
+      <div class="kicker reveal"><b>03</b> &nbsp;/ goals</div>
+      <h2 class="title slash">My <em>Grand Line</em></h2>
+      <p class="sub reveal">Every island is a goal. Some I've reached, some are still over the horizon.</p>
+      <div class="route" id="route">
+        <div class="route-fill" id="routeFill"></div>
+        <svg class="route-ship" id="routeShip" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+          <path d="M17 4v18" stroke="#cdd6f4" stroke-width="1.6"/>
+          <path d="M17 5c6 3 8 8 8 13H17Z" fill="#cba6f7"/>
+          <path d="M17 7c-4 3-6 7-6 11h6Z" fill="#89b4fa"/>
+          <path d="M5 22h24l-4 6H9Z" fill="#fab387"/>
+        </svg>
+        <div id="islands"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROCESS ================= -->
+  <section id="process">
+    <div class="wrap">
+      <div class="kicker reveal"><b>04</b> &nbsp;/ process</div>
+      <h2 class="title slash">How a voyage <em>goes</em></h2>
+      <div class="steps">
+        <div class="step reveal tilt" data-tilt="5"><span class="num">01</span><h4>Chart the course</h4><p>We talk about the idea, the rig and the references. I block out the key poses and camera so we agree on the direction early.</p></div>
+        <div class="step reveal tilt" data-tilt="5"><span class="num">02</span><h4>Brave the Grand Line</h4><p>Splining, timing, weight and impacts. You get progress clips along the way so the motion feels right before polish.</p></div>
+        <div class="step reveal tilt" data-tilt="5"><span class="num">03</span><h4>Make landfall</h4><p>Polish, overlap and final passes, delivered ready to drop into your Roblox game or post as a showcase.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="kicker reveal">[ final log ] &nbsp;—&nbsp; <b>commissions</b></div>
+      <h2 class="big slash">Set sail<br>with <em>me.</em></h2>
+      <div class="cta-row reveal">
+        <a class="btn primary magnetic" href="https://discord.gg/5urcht9wns" target="_blank" rel="noopener">Join draco's portfolio <span class="arrow">→</span></a>
+      </div>
+      <p class="handle reveal">or message <b>@dracoseer</b> on Discord</p>
+    </div>
+  </section>
+
+  <!-- ================= DRACO UNIVERSITY ================= -->
+  <section class="uni" id="university">
+    <div class="wrap">
+      <div class="kicker reveal"><b>05</b> &nbsp;/ education</div>
+      <div class="desk reveal" id="desk">
+        <div class="paper p3"></div>
+        <div class="paper p2"></div>
+        <div class="paper main">
+          <div class="holes" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="date hand">class of animators · homeroom</p>
+          <h2 class="uni-title">Draco <span>University</span>
+            <svg class="draw" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 12 C 60 3, 120 19, 180 9 S 262 5, 298 12" stroke="#d20f39" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+          </h2>
+          <ul class="notes hand">
+            <li>lesson 1: timing &amp; spacing</li>
+            <li>lesson 2: weight &amp; impact</li>
+            <li>lesson 3: camera &amp; polish</li>
+          </ul>
+          <div class="grade hand" aria-hidden="true">A+
+            <svg class="draw" viewBox="0 0 100 100"><path pathLength="1" d="M58 8 C 84 8, 97 32, 94 54 C 91 80, 66 96, 44 94 C 18 91, 4 70, 6 46 C 8 22, 30 6, 62 10" stroke="#d20f39" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+          </div>
+          <svg class="doodle draw" viewBox="0 0 70 70" aria-hidden="true"><path pathLength="1" d="M35 4 L43 26 L66 26 L48 40 L55 63 L35 49 L15 63 L22 40 L4 26 L27 26 Z" stroke="#2f3a8a" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg>
+          <a class="hallpass" id="hallpass" href="https://discord.gg/dracou" target="_blank" rel="noopener">
+            <small>HALL PASS · DISCORD</small>
+            <b>discord.gg/dracou</b>
+            <svg class="uline" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8 C 40 2, 80 12, 120 6 S 180 4, 198 8" stroke="#2f3a8a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+            <span class="stamp">ENROLLED</span>
+          </a>
+        </div>
+        <svg class="pencil" viewBox="0 0 320 40" aria-hidden="true">
+          <path d="M0 20 L40 6 L40 34 Z" fill="#e8c39e"/>
+          <path d="M0 20 L14 15 L14 25 Z" fill="#3b3b4f"/>
+          <rect x="40" y="6" width="210" height="28" fill="#f9e2af"/>
+          <rect x="40" y="6" width="210" height="9" fill="#fcefcd"/>
+          <rect x="40" y="25" width="210" height="9" fill="#e6c584"/>
+          <text x="96" y="24" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#8a6a2a" letter-spacing="1.5">DRACO U · HB</text>
+          <rect x="250" y="5" width="28" height="30" fill="#b8bcc8"/>
+          <path d="M256 5v30M264 5v30M272 5v30" stroke="#8d92a3" stroke-width="2"/>
+          <rect x="276" y="5" width="40" height="30" rx="8" fill="#f5a3b8"/>
+        </svg>
+        <svg class="eraser" viewBox="0 0 120 60" aria-hidden="true">
+          <rect x="2" y="8" width="116" height="44" rx="9" fill="#f5a3b8"/>
+          <rect x="2" y="38" width="116" height="14" rx="7" fill="#e48aa2"/>
+          <rect x="38" y="6" width="52" height="48" rx="3" fill="#89b4fa"/>
+          <text x="64" y="35" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="12" fill="#11111b">DU</text>
+        </svg>
+        <div class="crumbs" aria-hidden="true">
+          <i style="left:110px;bottom:-30px;transform:rotate(20deg)"></i><i style="left:128px;bottom:-14px;transform:rotate(-30deg)"></i>
+          <i style="left:96px;bottom:-40px"></i><i style="left:140px;bottom:-34px;transform:rotate(60deg)"></i><i style="left:120px;bottom:-46px;background:#d9d4c4"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> <b>Draco</b> · Roblox animator</span>
+    <span>Throne of the Only King</span>
+    <span>Animation is a voyage</span>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Animation player">
+  <button class="btn small close" type="button" id="lbClose">Close ✕</button>
+  <video id="lbVideo" controls playsinline loop></video>
+</div>
+
+<script>
+/* =====================================================================
+   YOUR CONTENT: edit these lists to fill in the site.
+   - works:  src = video file in media/ (or an image), poster = still frame,
+             size = "w-6" (full row) | "w-3" (half row)
+   - goals:  status = "done" | "now" | "next"
+   ===================================================================== */
+const PORTFOLIO = {
+  works: [
+    { title: "Kombat Umbrella Glorykill", kind: "Blender · combat", year: "2025", bounty: "1,500,000,000", size: "w-6", src: "media/blender-umbrella.mp4", poster: "media/blender-umbrella.jpg" },
+    { title: "Blackbeard Haki Cutscene", kind: "Roblox · cutscene", year: "2026", bounty: "3,996,000,000", size: "w-3", src: "media/roblox-noob.mp4", poster: "media/roblox-noob.jpg" },
+    { title: "Zombie Man Concept", kind: "Roblox · character", year: "2026", bounty: "777,000,000", size: "w-3", src: "media/roblox-zombieman.mp4", poster: "media/roblox-zombieman.jpg" },
+  ],
+  goals: [
+    { status: "done", title: "Set sail", text: "Started animating in Roblox Studio and posted my first pieces." },
+    { status: "done", title: "Build the crew", text: "Grew draco's portfolio on Discord past 2,600 members." },
+    { status: "now", title: "Level up the craft", text: "Heavier impacts, cleaner follow-through and better camera work in every animation." },
+    { status: "next", title: "Open bigger commissions", text: "Combat sets and cutscenes for Roblox games and studios." },
+    { status: "next", title: "The One Piece", text: "A full 3D animated short of my own, start to finish." },
+  ],
+};
+</script>
+
+<script>
+(() => {
+  const PAL = { text: "#cdd6f4", muted: "#6c7086", mauve: "#cba6f7", blue: "#89b4fa", sky: "#89dceb", peach: "#fab387", gold: "#f9e2af", red: "#f38ba8", deep: "#45475a" };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = matchMedia("(pointer: fine)").matches;
+  if (fine) document.documentElement.classList.add("fine-cursor");
+  document.getElementById("yr").textContent = new Date().getFullYear();
+
+  const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  /* ---------------- shared pointer state ---------------- */
+  const mouse = { x: innerWidth / 2, y: innerHeight * 0.45, vx: 0, vy: 0, speed: 0, active: false, last: performance.now(), hover: false };
+  addEventListener("pointermove", (e) => {
+    const now = performance.now();
+    const dt = Math.max(1, now - mouse.last);
+    const vx = (e.clientX - mouse.x) / dt, vy = (e.clientY - mouse.y) / dt;
+    mouse.vx = lerp(mouse.vx, vx, 0.5); mouse.vy = lerp(mouse.vy, vy, 0.5);
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.last = now; mouse.active = true;
+    trailPush(mouse.x, mouse.y, now);
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => (mouse.active = false));
+  document.addEventListener("mouseover", (e) => { mouse.hover = !!e.target.closest("a, button, .card, .poster, .draco span, .btn, .eraser, .pl-list li"); });
+  addEventListener("pointerdown", (e) => burst(e.clientX, e.clientY));
+
+  /* =====================================================================
+     BACKGROUND — ASCII cell sky: stars, shooting stars, waves, a ship.
+     Cells can be sliced by the cursor and grow back.
+     ===================================================================== */
+  const bg = document.getElementById("bg"), bx = bg.getContext("2d");
+  const CELL = 16;
+  let W, H, dpr, cols, rows, gridLayer, stars = [], cut, cdx, cdy, shooting = null, nextShoot = 2;
+  let scrollP = 0;
+
+  // the background is a soft ASCII texture, so it doesn't need full retina resolution
+  let bgDpr = 1;
+  const glyphCache = new Map();
+  function glyph(ch, color) {
+    const key = ch + color;
+    let g = glyphCache.get(key);
+    if (!g) {
+      g = document.createElement("canvas");
+      g.width = g.height = Math.ceil(CELL * bgDpr);
+      const c = g.getContext("2d");
+      c.scale(bgDpr, bgDpr);
+      c.font = `600 ${Math.round(CELL * 0.72)}px "JetBrains Mono", monospace`;
+      c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = color;
+      c.fillText(ch, CELL / 2, CELL / 2);
+      glyphCache.set(key, g);
+    }
+    return g;
+  }
+  function resizeBg() {
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
+    bgDpr = Math.min(devicePixelRatio || 1, 1.25);
+    glyphCache.clear();
+    W = innerWidth; H = innerHeight;
+    bg.width = W * bgDpr; bg.height = H * bgDpr;
+    fxc.width = W * dpr; fxc.height = H * dpr;
+    bx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
+    fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.ceil(W / CELL) + 1; rows = Math.ceil(H / CELL) + 1;
+    cut = new Float32Array(cols * rows); cdx = new Float32Array(cols * rows); cdy = new Float32Array(cols * rows);
+
+    // static faint grid, like graph paper under the sky
+    gridLayer = document.createElement("canvas");
+    gridLayer.width = W * bgDpr; gridLayer.height = H * bgDpr;
+    const g = gridLayer.getContext("2d"); g.scale(bgDpr, bgDpr);
+    g.strokeStyle = "rgba(205,214,244,0.028)"; g.lineWidth = 1;
+    g.beginPath();
+    for (let c = 0; c <= cols; c++) { g.moveTo(c * CELL + 0.5, 0); g.lineTo(c * CELL + 0.5, H); }
+    for (let r = 0; r <= rows; r++) { g.moveTo(0, r * CELL + 0.5); g.lineTo(W, r * CELL + 0.5); }
+    g.stroke();
+    g.fillStyle = "rgba(205,214,244,0.13)";
+    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) if (hash(c, r) < 0.05) g.fillRect(c * CELL + CELL / 2 - 0.75, r * CELL + CELL / 2 - 0.75, 1.5, 1.5);
+
+    stars = [];
+    const colors = [PAL.text, PAL.text, PAL.mauve, PAL.blue, PAL.sky, PAL.peach, PAL.gold];
+    const skyRows = Math.floor(rows * 0.86);
+    for (let c = 0; c < cols; c++) for (let r = 0; r < skyRows; r++) {
+      const h = hash(c + 3.1, r + 7.7);
+      if (h < 0.03) stars.push({ c, r, ph: hash(c, r + 1) * 6.28, sp: 0.6 + hash(r, c) * 2.2, col: colors[(h * 1000 | 0) % colors.length], big: h < 0.004, depth: 0.3 + hash(c * 2, r) * 0.7 });
+    }
+  }
+
+  // called by the blade: mark the cells along a segment as cut
+  function sliceCells(x0, y0, x1, y1) {
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const steps = Math.ceil(len / (CELL * 0.5));
+    for (let i = 0; i <= steps; i++) {
+      const px = x0 + dx * (i / steps), py = y0 + dy * (i / steps);
+      const c0 = Math.floor(px / CELL), r0 = Math.floor(py / CELL);
+      for (let oc = -2; oc <= 2; oc++) for (let or = -2; or <= 2; or++) {
+        const c = c0 + oc, r = r0 + or;
+        if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
+        const cx = c * CELL + CELL / 2 - px, cy = r * CELL + CELL / 2 - py;
+        const side = cx * nx + cy * ny; // signed distance from the blade line
+        if (Math.abs(side) > CELL * 2.2) continue;
+        const k = c + r * cols;
+        cut[k] = 1;
+        const s = side >= 0 ? 1 : -1;
+        cdx[k] = nx * s; cdy[k] = ny * s;
+      }
+    }
+  }
+
+  function cell(c, r, ch, color, alpha, fill, fillA, ox = 0, oy = 0) {
+    if (c < 0 || r < 0 || c >= cols || r >= rows) return;
+    const k = c + r * cols, cv = cut[k];
+    let x = c * CELL + ox, y = r * CELL + oy, sc = 1;
+    if (cv > 0) {
+      // cut open, then heal with a little overshoot ("grow back")
+      const open = cv > 0.55 ? 1 : cv / 0.55;
+      x += cdx[k] * open * 9; y += cdy[k] * open * 9;
+      alpha *= 1 - open * 0.85;
+      sc = cv < 0.25 ? 1 + Math.sin((cv / 0.25) * Math.PI) * 0.45 : 1 - open * 0.4;
+    }
+    if (alpha <= 0.01) return;
+    if (fill) {
+      bx.globalAlpha = alpha * fillA; bx.fillStyle = fill;
+      const s = (CELL - 2) * sc;
+      bx.fillRect(x + (CELL - s) / 2, y + (CELL - s) / 2, s, s);
+    }
+    bx.globalAlpha = alpha;
+    const g = glyph(ch, color);
+    if (sc !== 1) { const sz = CELL * sc; bx.drawImage(g, x + (CELL - sz) / 2, y + (CELL - sz) / 2 + 1, sz, sz); }
+    else bx.drawImage(g, x, y + 1, CELL, CELL);
+  }
+
+  const SHIP = [
+    "    ,-.  ",
+    "    |X|  ",
+    "    |'   ",
+    "   /|\\   ",
+    "  / | \\  ",
+    " /__|__\\ ",
+    "____|____",
+    "\\ o o o /",
+    " \\_____/ ",
+  ];
+
+  function surfaceRow(c, t, layer) {
+    const base = rows * (layer ? 0.9 : 0.86) - scrollP * rows * 0.14;
+    if (layer) return base + Math.sin(c * 0.11 + t * 0.9) * 1.6 + Math.sin(c * 0.037 - t * 0.5) * 2.2 + Math.sin(c * 0.23 + t * 1.7) * 0.5;
+    return base + Math.sin(c * 0.08 - t * 0.6) * 1.3 + Math.sin(c * 0.05 + t * 0.35) * 1.8;
+  }
+
+  function drawBg(t, dt) {
+    bx.globalAlpha = 1;
+    bx.fillStyle = "#0d0d17"; bx.fillRect(0, 0, W, H);
+    bx.drawImage(gridLayer, 0, 0, W, H);
+    bx.textAlign = "center"; bx.textBaseline = "middle";
+
+    // heal cuts
+    for (let i = 0; i < cut.length; i++) if (cut[i] > 0) cut[i] = Math.max(0, cut[i] - dt * 0.7);
+
+    // stars (mouse parallax per depth)
+    const mx = (mouse.x / W - 0.5), my = (mouse.y / H - 0.5);
+    for (const s of stars) {
+      const b = 0.5 + 0.5 * Math.sin(t * s.sp + s.ph);
+      const ch = b < 0.3 ? "." : b < 0.62 ? "+" : b < 0.88 ? "*" : "x";
+      const ox = -mx * 18 * s.depth, oy = -my * 12 * s.depth;
+      cell(s.c, s.r, ch, s.col, 0.25 + b * 0.75, null, 0, ox, oy);
+      if (s.big && b > 0.82) {
+        const a = (b - 0.82) / 0.18 * 0.6;
+        cell(s.c - 1, s.r, "-", s.col, a, null, 0, ox, oy); cell(s.c + 1, s.r, "-", s.col, a, null, 0, ox, oy);
+        cell(s.c, s.r - 1, "|", s.col, a, null, 0, ox, oy); cell(s.c, s.r + 1, "|", s.col, a, null, 0, ox, oy);
+      }
+    }
+
+    // shooting star
+    nextShoot -= dt;
+    if (!shooting && nextShoot <= 0) {
+      shooting = { x: Math.random() * cols * 0.7, y: Math.random() * rows * 0.25, vx: 38 + Math.random() * 20, vy: 14 + Math.random() * 8, life: 0 };
+      nextShoot = 4 + Math.random() * 6;
+    }
+    if (shooting) {
+      shooting.x += shooting.vx * dt; shooting.y += shooting.vy * dt; shooting.life += dt;
+      const len = 9;
+      for (let i = len; i >= 0; i--) {
+        const c = Math.round(shooting.x - shooting.vx * 0.022 * i), r = Math.round(shooting.y - shooting.vy * 0.022 * i);
+        cell(c, r, i === 0 ? "*" : i < 3 ? "=" : i < 6 ? "-" : ".", i === 0 ? "#ffffff" : PAL.gold, (1 - i / len) * 0.9, i === 0 ? PAL.gold : null, 0.25);
+      }
+      if (shooting.x > cols + 10 || shooting.y > rows * 0.7) shooting = null;
+    }
+
+    // waves: back layer, ship, front layer
+    const backRows = new Float32Array(cols);
+    for (let c = 0; c < cols; c++) {
+      const sb = surfaceRow(c, t, 0); backRows[c] = sb;
+      const top = Math.round(sb);
+      for (let r = top; r < rows; r++) {
+        const d = r - top;
+        if (d > 4 && hash(c, r) > 0.5 - d * 0.02) continue;
+        const ch = d === 0 ? "~" : d < 2 ? "-" : d < 4 ? "." : ":";
+        cell(c, r, ch, d === 0 ? PAL.blue : PAL.deep, d === 0 ? 0.55 : 0.32, d === 0 ? PAL.blue : null, 0.1);
+      }
+    }
+
+    // ship bobbing on the back wave, sailing slowly across
+    const shipW = SHIP[0].length;
+    const span = cols + shipW + 10;
+    const sc = Math.floor(((t * 1.2) % span) - shipW);
+    const mid = clamp(sc + 4, 0, cols - 1);
+    const sTop = Math.round(backRows[mid] - SHIP.length + 2);
+    for (let i = 0; i < SHIP.length; i++) for (let j = 0; j < shipW; j++) {
+      const ch = SHIP[i][j];
+      if (!ch || ch === " ") continue;
+      const col = i <= 2 ? PAL.gold : i < 6 ? PAL.text : PAL.peach;
+      cell(sc + j, sTop + i, ch, col, 0.85, i < 6 ? PAL.mauve : PAL.peach, 0.18);
+    }
+
+    for (let c = 0; c < cols; c++) {
+      const sf = surfaceRow(c, t, 1);
+      const top = Math.round(sf);
+      const slope = surfaceRow(c + 1, t, 1) - sf;
+      for (let r = top; r < rows; r++) {
+        const d = r - top;
+        const dens = 1 - d * 0.09;
+        if (d > 2 && hash(c + 11, r) > dens) continue;
+        let ch, col, a, fill = null, fa = 0;
+        if (d === 0) { ch = slope < -0.35 && hash(c, Math.floor(t * 3)) > 0.4 ? "*" : "~"; col = ch === "*" ? "#ffffff" : PAL.sky; a = 0.9; fill = PAL.sky; fa = 0.22; }
+        else if (d === 1) { ch = "≈"; col = PAL.sky; a = 0.6; fill = PAL.blue; fa = 0.14; }
+        else if (d < 4) { ch = "="; col = PAL.blue; a = 0.42; fill = PAL.blue; fa = 0.08; }
+        else { ch = hash(c, r) > 0.5 ? "-" : "."; col = PAL.mauve; a = clamp(0.38 - d * 0.02, 0.08, 0.4); fill = PAL.mauve; fa = 0.04; }
+        // star glints on the water
+        if (d > 1 && hash(c * 3, r) < 0.012 && Math.sin(t * 3 + c) > 0.7) { ch = "+"; col = PAL.gold; a = 0.9; }
+        cell(c, r, ch, col, a, fill, fa);
+      }
+    }
+    bx.globalAlpha = 1;
+  }
+
+  /* =====================================================================
+     FX — blade cursor trail (osu-style), slash scars that heal, sparks, dust
+     ===================================================================== */
+  const fxc = document.getElementById("fx"), fx = fxc.getContext("2d");
+  const invertEl = document.getElementById("invert");
+  const trail = []; const TRAIL_LIFE = 170;
+  const scars = []; const sparks = []; const dust = [];
+  let stroke = null, slicing = false;
+  const ring = { x: mouse.x, y: mouse.y, s: 1, vs: 0, sep: 0, vsep: 0, ang: 0 };
+
+  function trailPush(x, y, t) {
+    const last = trail[trail.length - 1];
+    if (last && Math.hypot(x - last.x, y - last.y) < 2) return;
+    trail.push({ x, y, t });
+    if (slicing && last) {
+      sliceCells(last.x, last.y, x, y);
+      if (stroke) stroke.pts.push({ x, y });
+      for (const d of dust) { // the blade pushes dust out of its way
+        const dd = Math.hypot(d.x - x, d.y - y);
+        if (dd < 70) { d.vx += mouse.vx * 2.2 * (1 - dd / 70); d.vy += mouse.vy * 2.2 * (1 - dd / 70); }
+      }
+    }
+  }
+
+  function burst(x, y) {
+    // click: an X-slash that opens and heals
+    const L = 46;
+    for (const [ax, ay] of [[1, 1], [1, -1]]) {
+      scars.push({ pts: [{ x: x - ax * L, y: y - ay * L }, { x: x + ax * L, y: y + ay * L }], age: 0 });
+      sliceCells(x - ax * L, y - ay * L, x + ax * L, y + ay * L);
+    }
+    for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, v = 2 + Math.random() * 6; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: i % 2 ? PAL.mauve : PAL.gold }); }
+    ring.vs -= 14;
+  }
+
+  const SPECK = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(203,166,247,0.06)"); gr.addColorStop(1, "rgba(203,166,247,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c;
+  })();
+  function initDust() {
+    dust.length = 0;
+    const n = Math.round(clamp(W * H / 16000, 40, 120));
+    for (let i = 0; i < n; i++) dust.push({ x: Math.random() * W, y: Math.random() * H, r: 0.4 + Math.random() * 1.8, z: Math.random(), vx: 0, vy: 0, ph: Math.random() * 6.28, lens: Math.random() < 0.08 });
+  }
+
+  function drawFx(t, dt, now) {
+    fx.clearRect(0, 0, W, H);
+
+    // ---- dust ----
+    const pmx = mouse.x - W / 2, pmy = mouse.y - H / 2;
+    for (const d of dust) {
+      d.vx *= 0.94; d.vy *= 0.94;
+      d.x += d.vx + Math.sin(t * 0.3 + d.ph) * 0.12 * (0.5 + d.z);
+      d.y += d.vy - 0.08 * (0.3 + d.z) + Math.cos(t * 0.25 + d.ph) * 0.06;
+      if (d.y < -20) d.y = H + 20; if (d.y > H + 20) d.y = -20;
+      if (d.x < -20) d.x = W + 20; if (d.x > W + 20) d.x = -20;
+      const px = d.x - pmx * 0.02 * d.z, py = d.y - pmy * 0.02 * d.z;
+      const tw = 0.5 + 0.5 * Math.sin(t * (0.8 + d.z) + d.ph);
+      if (d.lens) { // big soft out-of-focus specks, like dust on a lens
+        const R = 10 + d.r * 8;
+        fx.globalAlpha = tw; fx.drawImage(SPECK, px - R, py - R, R * 2, R * 2); fx.globalAlpha = 1;
+      } else {
+        fx.fillStyle = `rgba(230,225,255,${(0.15 + 0.45 * d.z) * (0.4 + 0.6 * tw)})`;
+        fx.beginPath(); fx.arc(px, py, d.r * (0.6 + d.z * 0.6), 0, 6.28); fx.fill();
+      }
+    }
+
+    if (!fine) return;
+
+    // ---- speed / slicing state ----
+    const idle = now - mouse.last;
+    const sp = idle > 60 ? 0 : Math.hypot(mouse.vx, mouse.vy);
+    mouse.speed = lerp(mouse.speed, sp, 0.3);
+    const wasSlicing = slicing;
+    if (!slicing && mouse.speed > 1.7) slicing = true;
+    else if (slicing && mouse.speed < 0.9) slicing = false;
+    if (slicing && !wasSlicing) stroke = { pts: [{ x: mouse.x, y: mouse.y }], age: 0 };
+    if (stroke && (!slicing || stroke.pts.length > 14)) {
+      if (stroke.pts.length > 2) scars.push(stroke);
+      stroke = slicing ? { pts: [{ x: mouse.x, y: mouse.y }], age: 0 } : null;
+    }
+
+    // ---- healing scars: the cut opens, then grows back shut ----
+    fx.lineCap = "round"; fx.lineJoin = "round";
+    for (let i = scars.length - 1; i >= 0; i--) {
+      const s = scars[i]; s.age += dt;
+      const life = 1.25;
+      if (s.age > life) { scars.splice(i, 1); continue; }
+      const a = s.pts[0], b = s.pts[s.pts.length - 1];
+      const L = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const nx = -(b.y - a.y) / L, ny = (b.x - a.x) / L;
+      const open = s.age < 0.12 ? s.age / 0.12 : Math.max(0, 1 - (s.age - 0.12) / (life - 0.12));
+      const gap = 7 * Math.pow(open, 0.7);
+      const alpha = Math.min(1, open * 1.4);
+      for (const side of [-1, 1]) {
+        fx.beginPath();
+        s.pts.forEach((p, j) => { const x = p.x + nx * gap * side, y = p.y + ny * gap * side; j ? fx.lineTo(x, y) : fx.moveTo(x, y); });
+        fx.strokeStyle = side < 0 ? `rgba(203,166,247,${alpha * 0.8})` : `rgba(137,220,235,${alpha * 0.8})`;
+        fx.lineWidth = 1.2; fx.stroke();
+      }
+      if (s.age < 0.18) { // bright flash of the cut itself
+        fx.beginPath(); s.pts.forEach((p, j) => (j ? fx.lineTo(p.x, p.y) : fx.moveTo(p.x, p.y)));
+        fx.strokeStyle = `rgba(255,255,255,${1 - s.age / 0.18})`; fx.lineWidth = 2.5; fx.stroke();
+      }
+    }
+
+    // ---- osu-style trail ----
+    while (trail.length && now - trail[0].t > TRAIL_LIFE) trail.shift();
+    if (trail.length > 1) {
+      fx.globalCompositeOperation = "lighter";
+      const n = trail.length;
+      for (let i = 1; i < n; i++) {
+        const p0 = trail[i - 1], p1 = trail[i];
+        const life = 1 - (now - p1.t) / TRAIL_LIFE;
+        const f = i / n;
+        const w = 1 + 10 * life * f * clamp(mouse.speed / 1.5, 0.35, 1.4);
+        fx.strokeStyle = `rgba(${Math.round(lerp(203, 137, 1 - f))},${Math.round(lerp(166, 220, 1 - f))},${Math.round(lerp(247, 235, 1 - f))},${life * 0.55})`;
+        fx.lineWidth = w; fx.beginPath(); fx.moveTo(p0.x, p0.y); fx.lineTo(p1.x, p1.y); fx.stroke();
+        if (i % 3 === 0) { // osu cursor ghosts
+          fx.fillStyle = `rgba(203,166,247,${life * 0.25})`;
+          fx.beginPath(); fx.arc(p1.x, p1.y, 3 + 4 * life, 0, 6.28); fx.fill();
+        }
+      }
+      if (slicing) { // white blade edge
+        fx.strokeStyle = "rgba(255,255,255,0.9)"; fx.lineWidth = 1.6;
+        fx.beginPath(); trail.slice(-8).forEach((p, j) => (j ? fx.lineTo(p.x, p.y) : fx.moveTo(p.x, p.y))); fx.stroke();
+      }
+      fx.globalCompositeOperation = "source-over";
+    }
+
+    // ---- sparks ----
+    if (slicing && Math.random() < 0.7) {
+      const a = Math.atan2(mouse.vy, mouse.vx) + Math.PI + (Math.random() - 0.5) * 1.4, v = 2 + Math.random() * 4;
+      sparks.push({ x: mouse.x, y: mouse.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: Math.random() < 0.5 ? PAL.gold : PAL.sky });
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.life -= dt * 2.4; if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      p.x += p.vx; p.y += p.vy; p.vx *= 0.9; p.vy *= 0.9;
+      fx.strokeStyle = p.col; fx.globalAlpha = p.life; fx.lineWidth = 1.4;
+      fx.beginPath(); fx.moveTo(p.x, p.y); fx.lineTo(p.x - p.vx * 2.5, p.y - p.vy * 2.5); fx.stroke();
+    }
+    fx.globalAlpha = 1;
+
+    // ---- cursor: dot + ring that splits when slicing and grows back ----
+    const target = slicing ? 0.55 : mouse.hover ? 1.7 : 1;
+    ring.vs += (target - ring.s) * 220 * dt; ring.vs *= Math.pow(0.0009, dt); ring.s += ring.vs * dt;
+    const sepT = slicing ? 9 : 0;
+    ring.vsep += (sepT - ring.sep) * 260 * dt; ring.vsep *= Math.pow(0.002, dt); ring.sep += ring.vsep * dt;
+    if (mouse.speed > 0.3) ring.ang = Math.atan2(mouse.vy, mouse.vx);
+    ring.x = lerp(ring.x, mouse.x, 0.35); ring.y = lerp(ring.y, mouse.y, 0.35);
+    // hover amount springs in/out with a little overshoot
+    const hT = mouse.hover && mouse.active ? 1 : 0;
+    ring.vh = (ring.vh || 0) + (hT - (ring.h || 0)) * 200 * dt; ring.vh *= Math.pow(0.002, dt); ring.h = (ring.h || 0) + ring.vh * dt;
+    const h = Math.max(0, ring.h);
+
+    // inverted disc: a white circle with mix-blend-mode: difference flips the colors under it
+    const pulse = 1 + Math.sin(t * 6) * 0.05;
+    if (h > 0.01) {
+      invertEl.style.display = "block";
+      invertEl.style.transform = `translate(${ring.x}px, ${ring.y}px) scale(${(h * pulse).toFixed(3)})`;
+    } else if (invertEl.style.display !== "none") invertEl.style.display = "none";
+
+    if (mouse.active) {
+      const ringA = Math.max(0, 1 - h * 1.4);
+      if (ringA > 0.01) {
+        const R = 15 * Math.max(0.2, ring.s);
+        const nx = -Math.sin(ring.ang), ny = Math.cos(ring.ang);
+        fx.globalAlpha = ringA; fx.lineWidth = 1.5;
+        fx.strokeStyle = PAL.mauve;
+        fx.beginPath(); fx.arc(ring.x + nx * ring.sep, ring.y + ny * ring.sep, R, ring.ang, ring.ang + Math.PI); fx.stroke();
+        fx.strokeStyle = PAL.sky;
+        fx.beginPath(); fx.arc(ring.x - nx * ring.sep, ring.y - ny * ring.sep, R, ring.ang + Math.PI, ring.ang + Math.PI * 2); fx.stroke();
+        fx.globalAlpha = 1;
+      }
+      if (h > 0.02) {
+        const DR = 32 * h * pulse;
+        // soft glow halo around the disc
+        fx.globalCompositeOperation = "lighter";
+        const g = fx.createRadialGradient(ring.x, ring.y, DR * 0.85, ring.x, ring.y, DR + 30);
+        g.addColorStop(0, `rgba(203,166,247,${0.45 * h})`); g.addColorStop(0.5, `rgba(137,220,235,${0.14 * h})`); g.addColorStop(1, "rgba(137,220,235,0)");
+        fx.fillStyle = g; fx.beginPath(); fx.arc(ring.x, ring.y, DR + 30, 0, 6.28); fx.fill();
+        // little stars orbiting the disc and hopping as they go
+        const cols = [PAL.gold, PAL.mauve, PAL.sky, PAL.peach, "#ffffff"];
+        for (let i = 0; i < 5; i++) {
+          const a = t * 1.8 + (i / 5) * Math.PI * 2;
+          const hop = Math.abs(Math.sin(t * 5.5 + i * 1.7));
+          const rad = DR + 10 + hop * 12;
+          const sx = ring.x + Math.cos(a) * rad, sy = ring.y + Math.sin(a) * rad - hop * 6;
+          const size = (3 + hop * 3.5) * h;
+          fx.shadowColor = cols[i]; fx.shadowBlur = 14;
+          drawSparkle(sx, sy, size, t * 3 + i, cols[i]);
+        }
+        fx.shadowBlur = 0;
+        fx.globalCompositeOperation = "source-over";
+      }
+      fx.fillStyle = "#ffffff";
+      fx.beginPath(); fx.arc(mouse.x, mouse.y, 3.2 * (1 - h * 0.5), 0, 6.28); fx.fill();
+    }
+  }
+
+  // four-point sparkle star
+  function drawSparkle(x, y, r, rot, color) {
+    fx.save(); fx.translate(x, y); fx.rotate(rot * 0.3); fx.fillStyle = color;
+    fx.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const rr = k % 2 ? r * 0.28 : r, a = (k / 8) * Math.PI * 2;
+      k ? fx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : fx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    fx.closePath(); fx.fill(); fx.restore();
+  }
+
+  /* =====================================================================
+     HERO FIELD — particles that turn toward the cursor and part around it
+     ===================================================================== */
+  const field = document.getElementById("field"), fc = field.getContext("2d");
+  const hero = field.parentElement;
+  let parts = [], FW = 0, FH = 0, fm = { x: -9999, y: -9999, tx: -9999, ty: -9999 }, heroVisible = true;
+  function resizeField() {
+    const r = hero.getBoundingClientRect();
+    FW = r.width; FH = r.height;
+    field.width = FW; field.height = FH; fc.setTransform(1, 0, 0, 1, 0, 0);
+    parts = [];
+    const gap = FW < 600 ? 24 : 28;
+    for (let y = gap / 2; y < FH; y += gap) for (let x = gap / 2; x < FW; x += gap) {
+      const hx = x + (hash(x, y) - 0.5) * gap * 0.7, hy = y + (hash(y, x) - 0.5) * gap * 0.7;
+      parts.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, a: hash(x * 2, y) * 6.28, z: hash(x, y * 3) });
+    }
+  }
+  const FIELD_COLS = [[203, 166, 247], [137, 180, 250], [137, 220, 235], [250, 179, 135], [249, 226, 175]];
+  function fieldColor(u) {
+    u = ((u % 1) + 1) % 1 * FIELD_COLS.length;
+    const i = Math.floor(u), f = u - i, a = FIELD_COLS[i], b = FIELD_COLS[(i + 1) % FIELD_COLS.length];
+    return [lerp(a[0], b[0], f) | 0, lerp(a[1], b[1], f) | 0, lerp(a[2], b[2], f) | 0];
+  }
+  // particles are drawn in batches: 10 color steps x 5 brightness steps = 50 strokes per frame
+  const CBINS = 10, ABINS = 5;
+  const bucketStyle = [], bucketWidth = [], buckets = [];
+  for (let ci = 0; ci < CBINS; ci++) for (let ai = 0; ai < ABINS; ai++) {
+    const [r, g, b] = fieldColor((ci + 0.5) / CBINS);
+    bucketStyle.push(`rgba(${r},${g},${b},${[0.12, 0.3, 0.5, 0.72, 0.95][ai]})`);
+    bucketWidth.push(1.7 + ai * 0.55);
+    buckets.push([]);
+  }
+  function drawField(t, dt) {
+    if (!heroVisible) return;
+    const r = hero.getBoundingClientRect();
+    if (mouse.active && fine) { fm.tx = mouse.x - r.left; fm.ty = mouse.y - r.top; }
+    else { fm.tx = FW / 2 + Math.cos(t * 0.4) * FW * 0.28; fm.ty = FH * 0.45 + Math.sin(t * 0.7) * FH * 0.18; }
+    if (fm.x < -1000) { fm.x = fm.tx; fm.y = fm.ty; }
+    fm.x = lerp(fm.x, fm.tx, 0.08); fm.y = lerp(fm.y, fm.ty, 0.08);
+    fc.clearRect(0, 0, FW, FH);
+    fc.lineCap = "round";
+    const R = clamp(FW * 0.48, 340, 680);
+    for (const p of parts) {
+      const dx = p.hx - fm.x, dy = p.hy - fm.y, d = Math.hypot(dx, dy) || 1;
+      const s = d < R ? 1 - d / R : 0, e = s * s * (3 - 2 * s);
+      const ux = dx / d, uy = dy / d;
+      // a single wave ring that rolls out from the cursor, then the next one starts
+      const phase = (t * 0.38) % 1, waveR = phase * R;
+      const crest = Math.exp(-Math.pow((d - waveR) / 48, 2)) * (1 - phase * 0.7);
+      const push = e * 90 + crest * 30;
+      const swellX = Math.sin(t * 0.8 + p.hy * 0.012) * 1.5;
+      const swellY = Math.cos(t * 0.7 + p.hx * 0.012) * 1.5;
+      const tx = p.hx + ux * push + swellX;
+      const ty = p.hy + uy * push + swellY;
+      p.vx = (p.vx + (tx - p.x) * 0.06) * 0.82; p.vy = (p.vy + (ty - p.y) * 0.06) * 0.82;
+      p.x += p.vx; p.y += p.vy;
+      const ta = Math.atan2(dy, dx);
+      let da = ta - p.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      p.a += da * (0.04 + e * 0.25);
+      const len = 2 + e * (8 + crest * 9);
+      const alpha = 0.09 + e * (0.45 + crest * 0.55) + p.z * 0.05;
+      let u = (ta / 6.283 + d * 0.0015 - t * 0.08) % 1; if (u < 0) u += 1;
+      const ci = Math.min(CBINS - 1, (u * CBINS) | 0), ai = Math.min(ABINS - 1, (Math.min(0.999, alpha) * ABINS) | 0);
+      const cx = Math.cos(p.a) * len / 2, cy = Math.sin(p.a) * len / 2;
+      buckets[ci * ABINS + ai].push(p.x - cx, p.y - cy, p.x + cx, p.y + cy);
+    }
+    for (let k = 0; k < buckets.length; k++) {
+      const b = buckets[k]; if (!b.length) continue;
+      fc.strokeStyle = bucketStyle[k]; fc.lineWidth = bucketWidth[k];
+      fc.beginPath();
+      for (let i = 0; i < b.length; i += 4) { fc.moveTo(b[i], b[i + 1]); fc.lineTo(b[i + 2], b[i + 3]); }
+      fc.stroke();
+      b.length = 0;
+    }
+  }
+  new IntersectionObserver(([e]) => (heroVisible = e.isIntersecting)).observe(hero);
+
+  /* =====================================================================
+     CONTENT RENDER
+     ===================================================================== */
+  const worksEl = document.getElementById("works");
+  const lightbox = document.getElementById("lightbox"), lbVideo = document.getElementById("lbVideo");
+  const previewIO = new IntersectionObserver((entries) => {
+    // previews autoplay (muted, looping) only while on screen
+    for (const e of entries) e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause();
+  }, { threshold: 0.25 });
+  const huds = [];
+  const fmtT = (x) => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+  function updateHuds() {
+    for (const h of huds) {
+      const d = h.v.duration; if (!d) continue;
+      const f = h.v.currentTime / d;
+      h.fill.style.width = f * 100 + "%"; h.head.style.left = f * 100 + "%";
+      h.tc.textContent = `${fmtT(h.v.currentTime)} / ${fmtT(d)}`;
+      h.live.classList.toggle("on", !h.v.paused); h.em.textContent = h.v.paused ? "PAUSED" : "PLAYING";
+      for (const k of h.kfs) k.classList.toggle("hit", Math.abs(+k.dataset.x - f) < 0.015);
+    }
+  }
+  PORTFOLIO.works.forEach((w, wi) => {
+    const wrap = document.createElement("div");
+    wrap.className = `work reveal tilt ${w.size || "w-3"}`;
+    wrap.dataset.tilt = "4";
+    const el = document.createElement("div");
+    el.className = "card";
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", `Play ${w.title}`);
+    const isVid = /\.(mp4|webm|mov)(\?|$)/i.test(w.src);
+    const media = isVid
+      ? `<video src="${w.src}" poster="${w.poster || ""}" muted loop playsinline preload="metadata"></video>`
+      : `<img src="${w.src}" alt="${w.title}" loading="lazy">`;
+    const kfs = Array.from({ length: 7 }, (_, k) => (0.06 + ((k + 0.5) / 7) * 0.88 + (hash(k, w.title.length) - 0.5) * 0.08).toFixed(3));
+    el.innerHTML = `<div class="thumb frame">${media}<span class="tag">${w.kind}</span><span class="play">▶</span></div>
+      <div class="hud">
+        <span class="live"><i></i><em>PAUSED</em></span>
+        <div class="tl" title="Scrub">${kfs.map((x) => `<span class="kf" data-x="${x}" style="left:${x * 100}%"></span>`).join("")}<div class="tl-fill"></div><div class="tl-head"></div></div>
+        <span class="tc">00:00 / 00:00</span>
+        <span class="fps">60 FPS</span>
+      </div>
+      <div class="meta"><div><h4>${w.title}</h4><p>${w.kind}</p></div><span class="yr">${w.year}</span></div>`;
+    wrap.innerHTML = `<div class="work-bg" aria-hidden="true"><span class="w">WANTED</span></div>
+      <div class="work-top"><span class="wt">Wanted</span><span class="rule"></span><span class="no">No. ${String(wi + 1).padStart(2, "0")}</span></div>`;
+    wrap.appendChild(el);
+    wrap.insertAdjacentHTML("beforeend", `<div class="work-bottom"><span class="doa">Dead or alive</span><div class="plate"><small>BOUNTY</small><b>฿ ${w.bounty || "???"}-</b></div></div>`);
+    worksEl.appendChild(wrap);
+    const v = el.querySelector("video");
+    if (v) {
+      previewIO.observe(v);
+      const hud = el.querySelector(".hud"), tl = hud.querySelector(".tl");
+      huds.push({ v, fill: hud.querySelector(".tl-fill"), head: hud.querySelector(".tl-head"), tc: hud.querySelector(".tc"), live: hud.querySelector(".live"), em: hud.querySelector(".live em"), kfs: [...tl.querySelectorAll(".kf")] });
+      const scrub = (e) => { const r = tl.getBoundingClientRect(); if (v.duration) v.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * v.duration; };
+      tl.addEventListener("click", (e) => { e.stopPropagation(); scrub(e); });
+      const open = () => { lbVideo.src = w.src; lbVideo.poster = w.poster || ""; lightbox.classList.add("open"); lbVideo.play().catch(() => {}); };
+      el.addEventListener("click", open);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    }
+  });
+  const closeLb = () => { lightbox.classList.remove("open"); lbVideo.pause(); };
+  document.getElementById("lbClose").addEventListener("click", closeLb);
+  lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLb(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
+
+  /* ---------------- wanted poster flip ---------------- */
+  const poster = document.getElementById("poster");
+  const flip = () => {
+    const on = !poster.classList.contains("flipped");
+    poster.classList.toggle("flipped", on);
+    poster.setAttribute("aria-pressed", on);
+    poster.classList.remove("flipping"); void poster.offsetWidth; poster.classList.add("flipping");
+  };
+  poster.addEventListener("click", (e) => { if (!e.target.closest(".contact-row")) flip(); });
+  poster.addEventListener("keydown", (e) => { if (e.target === poster && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flip(); } });
+  poster.querySelector("[data-copy]").addEventListener("click", (e) => {
+    const btn = e.currentTarget, go = btn.querySelector(".go");
+    navigator.clipboard?.writeText(btn.dataset.copy).then(() => { go.textContent = "copied!"; setTimeout(() => (go.textContent = "copy"), 1600); }).catch(() => {});
+  });
+
+  const islands = document.getElementById("islands");
+  const label = { done: "Reached", now: "Sailing now", next: "On the horizon" };
+  PORTFOLIO.goals.forEach((g) => {
+    const el = document.createElement("div");
+    el.className = `island reveal ${g.status}`;
+    el.innerHTML = `<div class="st">${label[g.status] || g.status}</div><h4>${g.title}</h4><p>${g.text}</p>`;
+    islands.appendChild(el);
+  });
+
+  document.querySelector('[data-count-from="works"]').dataset.count = PORTFOLIO.works.length;
+
+  const words = ["3D ANIMATION", "ROBLOX", "COMBAT", "BLENDER", "IMPACTS", "CUTSCENES", "R6 · R15", "COMMISSIONS"];
+  const mq = document.getElementById("marquee");
+  const strip = words.map((w) => `<span>${w}<i>✦</i></span>`).join("");
+  mq.innerHTML = strip + strip;
+
+  /* ---------------- reveal, counters ---------------- */
+  const fmt = (n) => Math.round(n).toLocaleString("en-US");
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add("in");
+      e.target.querySelectorAll("[data-count]").forEach(countUp);
+      if (e.target.matches("[data-count]")) countUp(e.target);
+      io.unobserve(e.target);
+    }
+  }, { threshold: 0.15 });
+  function countUp(el) {
+    if (el._done) return; el._done = true;
+    const to = +el.dataset.count, t0 = performance.now(), dur = 1600;
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur); el.textContent = fmt(to * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  document.querySelectorAll(".reveal, .slash").forEach((el, i) => { el.style.transitionDelay = (el.classList.contains("work") ? (i % 3) * 80 : 0) + "ms"; io.observe(el); });
+  // hero items reveal right away
+  document.querySelectorAll(".hero .reveal").forEach((el, i) => setTimeout(() => { el.classList.add("in"); el.querySelectorAll("[data-count]").forEach(countUp); }, 150 + i * 110));
+
+  /* ---------------- magnetic buttons + tilt cards ---------------- */
+  if (fine) {
+    document.querySelectorAll(".magnetic").forEach((el) => {
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.25}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px)`;
+      });
+      el.addEventListener("pointerleave", () => { el.style.transition = "transform .5s cubic-bezier(.3,1.8,.4,1)"; el.style.transform = ""; setTimeout(() => (el.style.transition = ""), 500); });
+    });
+    document.addEventListener("pointermove", (e) => {
+      const el = e.target.closest(".tilt"); if (!el) return;
+      const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      const k = +el.dataset.tilt || 5;
+      el.style.setProperty("--mx", px * 100 + "%"); el.style.setProperty("--my", py * 100 + "%");
+      el.style.transform = `perspective(900px) rotateX(${(0.5 - py) * k}deg) rotateY(${(px - 0.5) * k}deg) translateY(-4px)`;
+      el._tilting = true;
+    });
+    document.addEventListener("pointerout", (e) => {
+      const el = e.target.closest(".tilt"); if (!el || el.contains(e.relatedTarget)) return;
+      el.style.transform = "";
+    });
+  }
+
+  /* ---------------- goals route progress ---------------- */
+  const route = document.getElementById("route"), fill = document.getElementById("routeFill"), ship = document.getElementById("routeShip");
+  function updateRoute() {
+    const r = route.getBoundingClientRect();
+    const p = clamp((innerHeight * 0.6 - r.top) / (r.height - 16), 0, 1);
+    const h = p * (r.height - 16);
+    fill.style.height = h + "px";
+    ship.style.top = 8 + h + "px";
+  }
+
+  addEventListener("scroll", () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    scrollP = max > 0 ? scrollY / max : 0;
+    updateRoute();
+  }, { passive: true });
+
+  function resizeAll() { resizeBg(); initDust(); resizeField(); updateRoute(); }
+  addEventListener("resize", resizeAll);
+  resizeAll();
+
+  /* =====================================================================
+     MUSIC — Spotify playlist that plays in order, with start times
+     ===================================================================== */
+  const TRACKS = [
+    { id: "5ZVRxhmWI3uPcuu8JkxwvR", title: "Fête Feeling", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e026aff083d75af038fc1f7a0d6" },
+    { id: "7FhAKMSYNyOwo4kr0G9I3c", title: "Power", start: 85, cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0288cd814fbed16ea0bdd28136" },
+    { id: "4dIYdBeZRIG0m1YDcbQRUO", title: "tokyo", start: 45, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02e95b8dd89f0a9e52bfe39f96" },
+    { id: "4iSplUhzQKtV9r2dP1cTW7", title: "Free Mind", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a6ae95db1d0029ae2de63d15" },
+    { id: "11pEKMLmavDu8fxOB5QjbQ", title: "Pipe Down", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02cd945b4e3de57edd28481a3f" },
+  ];
+  const player = document.getElementById("player");
+  const plTitle = document.getElementById("plTitle"), plIdx = document.getElementById("plIdx"), plCover = document.getElementById("plCover");
+  const plList = document.getElementById("plList"), plPlay = document.getElementById("plPlay");
+  const ICON_PLAY = plPlay.innerHTML;
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+  let trackLoadedAt = 0, loadedIdx = 0, ctrl = null, idx = 0, started = false, wantPlay = false, advancing = false, pendingSeek = null, isPlaying = false;
+  const fmtS = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`;
+
+  TRACKS.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<img src="${t.cover}" alt=""><span>${t.title}</span><small>${t.start ? "from " + fmtS(t.start) : ""}</small>`;
+    li.addEventListener("click", () => loadTrack(i, true));
+    plList.appendChild(li);
+  });
+  function renderTrack() {
+    const t = TRACKS[idx];
+    plTitle.textContent = t.title; plCover.src = t.cover; plIdx.textContent = `${idx + 1} / ${TRACKS.length}`;
+    [...plList.children].forEach((li, i) => li.classList.toggle("on", i === idx));
+  }
+  function setPlaying(on) {
+    isPlaying = on;
+    player.classList.toggle("playing", on);
+    plPlay.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+  }
+  function loadTrack(i, autoplay) {
+    idx = (i + TRACKS.length) % TRACKS.length;
+    renderTrack();
+    started = started || autoplay;
+    if (!ctrl) { wantPlay = autoplay; return; }
+    advancing = false;
+    const t = TRACKS[idx];
+    pendingSeek = t.start || null;
+    // the embed starts on song 1, so it only needs reloading for other songs
+    // start times are applied with a seek once the song is playing (only possible on full songs, not 30s previews)
+    if (idx !== loadedIdx) { ctrl.loadUri(`spotify:track:${t.id}`); loadedIdx = idx; }
+    trackLoadedAt = performance.now();
+    if (autoplay) requestPlay();
+  }
+  // play, retry once the new song has loaded, and if the browser still blocks it,
+  // open the panel so the Spotify play button can be pressed directly
+  let playTimers = [];
+  function requestPlay() {
+    playTimers.forEach(clearTimeout);
+    ctrl.play();
+    playTimers = [
+      setTimeout(() => { if (!isPlaying) ctrl.play(); }, 900),
+      setTimeout(() => { if (!isPlaying) ctrl.play(); }, 2000),
+      setTimeout(() => {
+        if (isPlaying) return;
+        player.classList.add("open", "blocked");
+        document.getElementById("plMore").setAttribute("aria-expanded", "true");
+      }, 3600),
+    ];
+  }
+  window.onSpotifyIframeApiReady = (API) => {
+    API.createController(document.getElementById("spEmbed"), { uri: `spotify:track:${TRACKS[0].id}`, width: "100%", height: 80 }, (c) => {
+      ctrl = c;
+      c.addListener("ready", () => {
+        if (wantPlay) { wantPlay = false; loadTrack(idx, true); }
+        else if (!started) c.play(); // try to autoplay right away; most browsers wait for the first click
+      });
+      c.addListener("playback_update", (e) => {
+        const d = e.data; if (!d) return;
+        setPlaying(!d.isPaused);
+        if (!d.isPaused) player.classList.remove("blocked");
+        // fallback in case the start time wasn't applied on load (full tracks only, not 30s previews)
+        if (pendingSeek && !d.isPaused && d.duration > 0) {
+          if (d.duration > pendingSeek * 1000 + 5000 && d.position < pendingSeek * 1000 - 2000) c.seek(pendingSeek);
+          pendingSeek = null;
+        }
+        // when a song ends, move on to the next one
+        const settled = performance.now() - trackLoadedAt > 3000;
+        if (settled && !d.isPaused && d.duration > 0 && d.position >= d.duration - 800 && d.position <= d.duration + 1500 && !advancing) {
+          advancing = true;
+          loadTrack(idx + 1, true);
+        }
+      });
+    });
+  };
+  plPlay.addEventListener("click", () => {
+    if (!started || !ctrl) return loadTrack(idx, true);
+    ctrl.togglePlay();
+  });
+  document.getElementById("plPrev").addEventListener("click", () => loadTrack(idx - 1, true));
+  document.getElementById("plNext").addEventListener("click", () => loadTrack(idx + 1, true));
+  document.getElementById("plMore").addEventListener("click", (e) => {
+    const open = player.classList.toggle("open");
+    e.currentTarget.setAttribute("aria-expanded", open);
+  });
+  renderTrack();
+
+  // intro splash: a click is needed before browsers allow sound
+  const intro = document.getElementById("intro");
+  if (location.protocol === "file:") {
+    // Spotify's player won't run from a double-clicked file; it needs a web address
+    intro.querySelector("p").textContent = "Music needs the site opened through serve.bat or a real web address";
+  }
+  document.documentElement.style.overflow = "hidden";
+  const enter = (withMusic) => {
+    intro.classList.add("gone");
+    document.documentElement.style.overflow = "";
+    setTimeout(() => player.classList.add("show"), 500);
+    if (withMusic) loadTrack(0, true);
+  };
+  // one click anywhere on the welcome screen starts the music (browsers require that first click)
+  intro.addEventListener("click", () => { if (!intro.classList.contains("gone")) enter(true); });
+
+  /* =====================================================================
+     DRACO UNIVERSITY — hall pass: pencil writes on hover, stamp + paper bits on click
+     ===================================================================== */
+  const desk = document.getElementById("desk"), pass = document.getElementById("hallpass");
+  pass.addEventListener("mouseenter", () => desk.classList.add("writing"));
+  pass.addEventListener("mouseleave", () => desk.classList.remove("writing"));
+  pass.addEventListener("click", () => {
+    pass.classList.remove("stamped"); void pass.offsetWidth; pass.classList.add("stamped");
+    const colors = ["#f7f3e9", "#f9e2af", "#89b4fa", "#f5a3b8", "#cba6f7"];
+    for (let i = 0; i < 22; i++) {
+      const b = document.createElement("i");
+      b.className = "bit";
+      const a = Math.random() * Math.PI * 2, r = 80 + Math.random() * 140;
+      b.style.setProperty("--dx", `${Math.cos(a) * r}px`);
+      b.style.setProperty("--dy", `${Math.sin(a) * r - 40}px`);
+      b.style.setProperty("--r", `${Math.random() * 720 - 360}deg`);
+      b.style.background = colors[i % colors.length];
+      pass.appendChild(b);
+      setTimeout(() => b.remove(), 950);
+    }
+  });
+
+  /* ---------------- main loop ---------------- */
+  let last = performance.now(), bgAcc = 1;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const t = now / 1000;
+    bgAcc += dt;
+    if (bgAcc >= 1 / 30) { drawBg(reduce ? 0 : t, Math.min(bgAcc, 0.1)); bgAcc = 0; }
+    drawField(reduce ? 0 : t, dt);
+    drawFx(t, dt, now);
+    updateHuds();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+</body>
+</html>
