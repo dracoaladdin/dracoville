@@ -368,21 +368,6 @@
   #msgSend:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
   #msgSend:disabled { opacity: .5; }
 
-  /* ---- leaving: osu-style goodbye ---- */
-  #bye { position: fixed; inset: 0; z-index: 70; display: grid; place-content: center; justify-items: center; gap: 6px; background: #000; pointer-events: none; opacity: 0; transition: opacity .6s ease; font-family: var(--mono); text-align: center; }
-  #bye.on { opacity: 1; }
-  #bye[hidden], .clicks[hidden] { display: none; }
-  .by-ring { width: 120px; height: 120px; filter: drop-shadow(0 0 30px rgba(255,255,255,.6)); }
-  #bye.on .by-ring { animation: byeRing 2.4s cubic-bezier(.6,0,.2,1) forwards; }
-  @keyframes byeRing { 0% { transform: scale(1.4) rotate(0); } 30% { transform: scale(1) rotate(90deg); } 100% { transform: scale(.25) rotate(540deg); opacity: 0; } }
-  #bye h2 { margin: 10px 0 0; font-family: var(--display); font-size: clamp(48px, 9vw, 110px); font-weight: 900; color: #fff; letter-spacing: -.02em; text-shadow: 0 0 30px rgba(255,255,255,.6); }
-  #bye.on h2 { animation: byeTxt 2.4s ease forwards; }
-  @keyframes byeTxt { 0% { opacity: 0; letter-spacing: .3em; } 30% { opacity: 1; letter-spacing: -.02em; } 80% { opacity: 1; } 100% { opacity: .15; } }
-  #bye p { margin: 0; color: #888; letter-spacing: .2em; font-size: 13px; }
-  #byeCv { position: absolute; inset: 0; width: 100%; height: 100%; display: none; image-rendering: pixelated; }
-  #bye.regen { background: transparent; opacity: 1; transition: none; }
-  #bye.regen #byeCv { display: block; }
-  #bye.regen > :not(canvas) { display: none; }
 
   /* intro splash */
   #intro { position: fixed; inset: 0; z-index: 56; display: grid; place-items: center; text-align: center; padding: 24px;
@@ -400,6 +385,7 @@
   #intro .skip { display: block; margin: 18px auto 0; background: none; border: 0; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-decoration: underline; text-underline-offset: 4px; }
 
   /* music player */
+  .clicks[hidden] { display: none; }
   #player { position: fixed; left: 16px; bottom: 16px; z-index: 52; width: 310px; max-width: calc(100% - 32px);
     border: 1px solid var(--line-2); border-radius: 20px; background: rgba(17,17,27,0.94);
     padding: 10px; transform: translateY(150%); transition: transform .8s cubic-bezier(.3,1.35,.4,1); box-shadow: 0 20px 60px -20px rgba(0,0,0,.8); }
@@ -1037,12 +1023,6 @@
     </div>
     <div class="mg-foot"><span id="msgCount">0 / 1500</span><span id="msgStatus" aria-live="polite"></span><button type="button" id="msgSend">send ✈</button></div>
   </div>
-</div>
-<div id="bye" hidden aria-hidden="true">
-  <canvas id="byeCv"></canvas>
-  <div class="by-ring"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13.6" stroke="#cba6f7" stroke-width="1" stroke-dasharray="1.6 2.4"/><path d="M16 1.8l2.2 11.9 11.9 2.3-11.9 2.2L16 30.2l-2.2-12L1.8 16l12-2.3z" fill="#fff"/><circle cx="16" cy="16" r="1.7" fill="#000"/></svg></div>
-  <h2>goodbye</h2>
-  <p>see you next time ~</p>
 </div>
 <div id="intro" role="dialog" aria-modal="true" aria-label="Welcome">
   <div>
@@ -4907,9 +4887,8 @@ const PORTFOLIO = {
      FIRST VISIT: a pixel world generates, a lantern builds itself, you say
      your name, a voice greets you in Japanese while the words type out,
      the lantern sparks + glows and floods into the splash.
-     LEAVING: an osu-style goodbye.
      ===================================================================== */
-  const hello = document.getElementById("hello"), bye = document.getElementById("bye");
+  const hello = document.getElementById("hello");
   const savedName = localStorage.getItem("dv-name");
   function jaVoice() {
     const vs = speechSynthesis.getVoices().filter((v) => /^ja/i.test(v.lang));
@@ -5103,77 +5082,6 @@ const PORTFOLIO = {
     form.addEventListener("submit", (e) => { e.preventDefault(); begin(input.value); });
     document.getElementById("helloSkip").addEventListener("click", () => begin(""));
   }
-
-  // leaving: 3 seconds after the mouse leaves the page, it says goodbye and goes black.
-  // coming back rebuilds the page block by block, spreading out from where the mouse came in.
-  let byeOn = false, byeTimer = 0, regenRaf = 0;
-  const byeCv = document.getElementById("byeCv"), byeG = byeCv.getContext("2d");
-  document.addEventListener("mouseout", (e) => {
-    if (e.relatedTarget || byeOn || byeTimer || !intro.classList.contains("gone")) return;
-    const M = 10;   // only a real exit through an edge (not sliding onto a video/iframe inside the page)
-    if (e.clientX > M && e.clientY > M && e.clientX < innerWidth - M && e.clientY < innerHeight - M) return;
-    byeTimer = setTimeout(() => { byeTimer = 0; sayBye(); }, 3000);
-  });
-  function sayBye() {
-    if (byeOn || !intro.classList.contains("gone")) return;
-    byeOn = true;
-    cancelAnimationFrame(regenRaf); bye.classList.remove("regen");
-    bye.hidden = false; void bye.offsetWidth; bye.classList.add("on");
-    const d = decks[cur]; if (isPlaying && d.w) fadeDeck(d, 0, 1.6);
-    sayJa("またね");
-  }
-  // afk: 30 seconds with no mouse, keys, scroll or touch also says goodbye (not while a video is open)
-  const AFK = 30000;
-  let lastAct = performance.now();
-  setInterval(() => {
-    if (document.hidden || byeOn || lightbox.classList.contains("open")) { lastAct = Math.max(lastAct, performance.now() - AFK + 5000); return; }
-    if (performance.now() - lastAct > AFK) sayBye();
-  }, 1000);
-  function regen(x, y) {
-    // the black screen breaks into blocks that switch off in a wave from (x, y), glowing as they "generate"
-    const CS = 22, cols = Math.ceil(innerWidth / CS), rows = Math.ceil(innerHeight / CS);
-    byeCv.width = cols; byeCv.height = rows;   // one canvas pixel per block, scaled up crisp
-    const far = Math.max(Math.hypot(x, y), Math.hypot(innerWidth - x, y), Math.hypot(x, innerHeight - y), Math.hypot(innerWidth - x, innerHeight - y));
-    const cells = [];
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const dd = Math.hypot((c + 0.5) * CS - x, (r + 0.5) * CS - y) / far;
-      cells.push({ c, r, t: dd * 1.15 + Math.random() * 0.28, col: ["#ffffff", "#4da3ff", "#ffd84d", "#9fd4ff"][(Math.random() * 4) | 0] });
-    }
-    const GLOW = 0.16, END = 1.15 + 0.28 + GLOW;
-    bye.classList.remove("on"); bye.classList.add("regen");
-    const t0 = performance.now();
-    const step = (now) => {
-      const t = (now - t0) / 1000;
-      byeG.clearRect(0, 0, cols, rows);
-      for (const k of cells) {
-        if (t < k.t) { byeG.fillStyle = "#000"; byeG.globalAlpha = 1; }
-        else if (t < k.t + GLOW) { byeG.fillStyle = k.col; byeG.globalAlpha = 1 - (t - k.t) / GLOW; }
-        else continue;
-        byeG.fillRect(k.c, k.r, 1, 1);
-      }
-      byeG.globalAlpha = 1;
-      if (t < END && byeOn === false) regenRaf = requestAnimationFrame(step);
-      else { bye.classList.remove("regen"); if (!byeOn) bye.hidden = true; }
-    };
-    regenRaf = requestAnimationFrame(step);
-  }
-  const byeBack = (e) => {
-    if (byeTimer) { clearTimeout(byeTimer); byeTimer = 0; }   // came back in time: nothing happens
-    if (!byeOn) return;
-    byeOn = false;
-    const x = e && e.clientX != null ? e.clientX : innerWidth / 2, y = e && e.clientY != null ? e.clientY : innerHeight / 2;
-    regen(x, y);
-    const d = decks[cur]; if (isPlaying && d.w) fadeDeck(d, VOL, 2);
-  };
-  document.addEventListener("mouseover", byeBack);
-  addEventListener("focus", () => byeBack(null));
-  const wake = (e) => {
-    lastAct = performance.now();
-    if (!byeOn) return;
-    const pt = e.touches ? e.touches[0] : e;
-    byeBack(pt && pt.clientX != null ? pt : null);
-  };
-  for (const ev of ["mousemove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"]) addEventListener(ev, wake, { passive: true });
 
   /* =====================================================================
      MESSAGES — "send message to draco": a notepad, anonymous or named.
