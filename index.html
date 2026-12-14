@@ -2415,7 +2415,10 @@ const PORTFOLIO = {
   ];
   // the Prices page has its own song, looped
   const PRICE_SONG = { sc: 1592632423, title: "hello world", artist: "Scizzie", start: 0, cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0241f951bc7b3d66c356079506", url: "https://soundcloud.com/scizzie/hello-world" };
-  let loopSong = null;
+  // intro / welcome screen song: loops with a long, slow crossfade into itself
+  const INTRO_SONG = { sc: 2254002989, title: "archived memories of a forgotten future", artist: "overscorn", start: 0, fade: 6, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e028130f1c7054c4da7dc6ad052", url: "https://soundcloud.com/overscorn" };
+  let loopSong = INTRO_SONG;
+  const fadeOf = (s) => (s && s.fade) || FADE;
   const songNow = () => loopSong || TRACKS[idx];
   const FADE = 2.5, VOL = 70;
   const player = document.getElementById("player");
@@ -2480,6 +2483,7 @@ const PORTFOLIO = {
     if (!scReady) { wantStart = true; return; }
     const old = decks[cur]; cur ^= 1; const d = decks[cur];
     d.i = i; d.adv = false; d.live = false; d.pos = 0; d.dur = 0;
+    d.fadeIn = Math.max(fadeOf(song), old.playing ? fadeOf(old.song) : 0);
     clearInterval(d._fade); setVol(d, 0);
     d.song = song;
     d.w.load("https://api.soundcloud.com/tracks/" + song.sc, {
@@ -2502,14 +2506,14 @@ const PORTFOLIO = {
         });
       },
     });
-    if (old.playing) fadeDeck(old, 0, FADE, () => old.w.pause());
+    if (old.playing) fadeDeck(old, 0, Math.max(fadeOf(old.song), fadeOf(song)), () => old.w.pause());
   }
   function hookDeck(d) {
     const E = SC.Widget.Events;
     d.w.bind(E.PLAY, () => {
       d.playing = true;
       if (d !== decks[cur]) return;
-      if (!d.live) { d.live = true; if (d.seek) d.w.seekTo(d.seek); fadeDeck(d, VOL, FADE); }
+      if (!d.live) { d.live = true; if (d.seek) d.w.seekTo(d.seek); fadeDeck(d, VOL, d.fadeIn || FADE); }
       userStarted = true; wantStart = false; setPlaying(true); player.classList.remove("blocked");
     });
     d.w.bind(E.PAUSE, () => { d.playing = false; if (d === decks[cur] && !d._pausing) setPlaying(false); });
@@ -2517,7 +2521,7 @@ const PORTFOLIO = {
       if (d !== decks[cur]) return;
       d.pos = e.currentPosition; d.posAt = performance.now(); if (!d.dur && e.relativePosition) d.dur = e.currentPosition / e.relativePosition;
       progress = d.dur ? d.pos / d.dur : 0;
-      if (!d.adv && d.dur && d.dur - d.pos <= FADE * 1000) { d.adv = true; scPlay(idx + 1); }  // crossfade into the next song
+      if (!d.adv && d.dur && d.dur - d.pos <= fadeOf(d.song) * 1000) { d.adv = true; scPlay(idx + 1); }  // crossfade into the next song
     });
     d.w.bind(E.FINISH, () => { d.playing = false; if (d === decks[cur] && !d.adv) { d.adv = true; scPlay(idx + 1); } });
     d.w.bind(E.ERROR, () => {
@@ -2554,7 +2558,8 @@ const PORTFOLIO = {
   function playIndex(i, dir = 1) { pausedByJukebox = false; loopSong = null; scPlay(i, dir); }
   // called by the router: Prices fades into its own looping song, leaving fades back to the playlist
   function setPageSong(name) {
-    const want = name === "prices" && !PRICE_SONG.blocked ? PRICE_SONG : null;
+    const introUp = !document.getElementById("intro").classList.contains("gone");
+    const want = introUp && !INTRO_SONG.blocked ? INTRO_SONG : name === "prices" && !PRICE_SONG.blocked ? PRICE_SONG : null;
     if (want === loopSong) return;
     loopSong = want;
     if (userStarted || isPlaying || wantStart) scPlay(idx); else renderTrack();
@@ -2577,7 +2582,7 @@ const PORTFOLIO = {
   renderTrack();
 
   // the very first click, tap or key press anywhere starts the music if autoplay was blocked
-  const firstGesture = (e) => { if (!userStarted && !isPlaying && !(e.target.closest && e.target.closest("#jbox, #hello"))) startMusic(); };
+  const firstGesture = (e) => { if (!userStarted && !isPlaying && !(e.target.closest && e.target.closest("#jbox"))) startMusic(); };
   ["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, firstGesture, { capture: true, passive: true }));
 
   // intro splash (guns.lol style): click to enter, which also unlocks sound
@@ -2588,6 +2593,7 @@ const PORTFOLIO = {
     document.documentElement.style.overflow = "";
     setTimeout(() => player.classList.add("show"), 500);
     startMusic();
+    setPageSong(currentPage);   // the intro song slowly fades into the playlist (or the Prices song)
   };
   intro.addEventListener("click", (e) => { if (intro.classList.contains("gone")) return; if (e.isTrusted && fine && ffSwallowClick()) return; enter(); });
   function updateProgress() {
