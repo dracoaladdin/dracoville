@@ -261,6 +261,11 @@
   .work-top .no, .work-bottom .doa { font-family: var(--mono); font-size: 10px; letter-spacing: .3em; color: rgba(249,226,175,0.55); text-transform: uppercase; }
   .work-bottom .doa { flex: 1; }
   .work .card { position: relative; z-index: 1; }
+  .work.featured { border-color: rgba(249,226,175,0.55); box-shadow: 0 0 0 1px rgba(249,226,175,0.25), 0 0 46px -8px rgba(250,179,135,0.55); animation: featGlow 3.2s ease-in-out infinite; }
+  @keyframes featGlow { 50% { box-shadow: 0 0 0 1px rgba(249,226,175,0.4), 0 0 70px -6px rgba(250,179,135,0.8); } }
+  .work-top .feat { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #2a1d0a; padding: 5px 12px; border-radius: 999px;
+    background: linear-gradient(90deg, #f9e2af, #fab387, #f9e2af); background-size: 200% 100%; animation: featShine 2.4s linear infinite; box-shadow: 0 6px 18px -6px rgba(249,226,175,.7); }
+  @keyframes featShine { to { background-position: -200% 0; } }
   .thumb.frame { aspect-ratio: 1280 / 604; border-radius: 0; background: #000; }
   .work:hover .thumb.frame video { transform: scale(1.02); }
   .plate { position: relative; text-align: right; line-height: 1; padding: 7px 14px 8px; border-radius: 4px;
@@ -1288,7 +1293,7 @@
       <div class="c-stats reveal">
         <div><b data-count="10">0</b><span>games</span></div>
         <div><b data-count="1748873" data-short="1">0</b><span>discord members</span></div>
-        <div><b data-count="1936275546" data-short="1">0</b><span>roblox visits</span></div>
+        <div><b data-count="1894132319" data-short="1">0</b><span>roblox visits</span></div>
       </div>
     </div>
   </section>
@@ -1405,10 +1410,10 @@
    ===================================================================== */
 const PORTFOLIO = {
   works: [
-    { title: "Kombat Umbrella Glorykill", kind: "Blender · combat", year: "2025", bounty: "1,500,000,000", size: "w-6", src: "media/blender-umbrella.mp4", poster: "media/blender-umbrella.jpg" },
+    { title: "Megumin Collab", kind: "Roblox · cutscene", year: "2026", bounty: "2,100,000,000", size: "w-6", featured: true, src: "media/roblox-megumin.mp4", poster: "media/roblox-megumin.jpg" },
     { title: "Blackbeard Haki Cutscene", kind: "Roblox · cutscene", year: "2026", bounty: "3,996,000,000", size: "w-3", src: "media/roblox-noob.mp4", poster: "media/roblox-noob.jpg" },
     { title: "Zombie Man Concept", kind: "Roblox · character", year: "2026", bounty: "777,000,000", size: "w-3", src: "media/roblox-zombieman.mp4", poster: "media/roblox-zombieman.jpg" },
-    { title: "Megumin Collab", kind: "Roblox · cutscene", year: "2026", bounty: "2,100,000,000", size: "w-6", src: "media/roblox-megumin.mp4", poster: "media/roblox-megumin.jpg" },
+    { title: "Kombat Umbrella Glorykill", kind: "Blender · combat", year: "2025", bounty: "1,500,000,000", size: "w-6", src: "media/blender-umbrella.mp4", poster: "media/blender-umbrella.jpg" },
     { title: "Wanderer Katana Draw", kind: "Roblox · combat", year: "2026", bounty: "980,000,000", size: "w-3", src: "media/roblox-katana.mp4", poster: "media/roblox-katana.jpg" },
     { title: "Footwork FK Practice", kind: "Roblox · practice", year: "2026", bounty: "650,000,000", size: "w-3", src: "media/roblox-footwork.mp4", poster: "media/roblox-footwork.jpg" },
     { title: "Throne Room Cutscene", kind: "Roblox · cutscene", year: "2026", bounty: "3,189,000,000", size: "w-6", src: "media/roblox-throne.mp4", poster: "media/roblox-throne.jpg" },
@@ -2274,7 +2279,7 @@ const PORTFOLIO = {
   }
   PORTFOLIO.works.forEach((w, wi) => {
     const wrap = document.createElement("div");
-    wrap.className = `work reveal tilt ${w.size || "w-3"}`;
+    wrap.className = `work reveal tilt ${w.size || "w-3"}${w.featured ? " featured" : ""}`;
     wrap.dataset.tilt = "4";
     const el = document.createElement("div");
     el.className = "card";
@@ -2295,7 +2300,7 @@ const PORTFOLIO = {
       </div>
       <div class="meta"><div><h4>${w.title}</h4><p>${w.kind}</p></div><span class="yr">${w.year}</span></div>`;
     wrap.innerHTML = `<div class="work-bg" aria-hidden="true"><span class="w">WANTED</span></div>
-      <div class="work-top"><span class="wt">Wanted</span><span class="rule"></span><span class="no">No. ${String(wi + 1).padStart(2, "0")}</span></div>`;
+      <div class="work-top"><span class="wt">Wanted</span>${w.featured ? `<span class="feat">★ Featured</span>` : ""}<span class="rule"></span><span class="no">No. ${String(wi + 1).padStart(2, "0")}</span></div>`;
     wrap.appendChild(el);
     wrap.insertAdjacentHTML("beforeend", `<div class="work-bottom"><span class="doa">Dead or alive</span><div class="plate"><small>BOUNTY</small><b>฿ ${w.bounty || "???"}-</b></div></div>`);
     worksEl.appendChild(wrap);
@@ -2751,10 +2756,10 @@ const PORTFOLIO = {
     { name: "GHOUL://RE", key: "ghoul", invite: "ghoulre", desc: "A Roblox Tokyo Ghoul PvP game.", members: "265K", visits: "103M visits", place: 72368345999613 },
     { name: "Apocrypha", key: "apoc", invite: "apocrypha", desc: "Project PNEUMA.", members: "53K", visits: "3.67M visits", ribbon: "My first commission" },
     { name: "Devout", key: "devout", invite: "devout", desc: "“If I cannot move hell, then I will bring down the heavens.”", members: "8.4K" },
-    { name: "Devil Hunter", key: "devilhunter", invite: "devilhunter", desc: "Roblox game powered by Melo Interactive.", members: "261K" },
-    { name: "Kaizen 2", key: "kaizen", invite: "kaizen", desc: "Anime battles on Roblox, Part 2.", members: "45.9K", visits: "111M visits", place: 17662297954 },
+    { name: "Devil Hunter", key: "devilhunter", invite: "devilhunter", desc: "Roblox game powered by Melo Interactive.", members: "261K", visits: "55.3M visits", place: 131079272918660 },
+    { name: "Kaizen 2", key: "kaizen", invite: "kaizen", desc: "Unreleased Naruto game on Roblox.", members: "45.9K", ribbon: "Unreleased" },
     { name: "Four Blues", key: "fourblues", invite: "fourblues", desc: "Sail the seas.", members: "60.8K" },
-    { name: "Heian", key: "heian", invite: "heian", desc: "Echoes of Heian, now in alpha on Roblox.", members: "111K", visits: "787K visits", place: 74963355937590 },
+    { name: "Heian", key: "heian", invite: "heian", desc: "Jujutsu open-world RPG by Bludies.", members: "111K", visits: "14M visits" },
   ];
   const cg = document.getElementById("contribGrid");
   CONTRIBS.forEach((g, i) => {
@@ -4340,16 +4345,23 @@ const PORTFOLIO = {
     if (e.relatedTarget || byeOn || byeTimer || !intro.classList.contains("gone")) return;
     const M = 10;   // only a real exit through an edge (not sliding onto a video/iframe inside the page)
     if (e.clientX > M && e.clientY > M && e.clientX < innerWidth - M && e.clientY < innerHeight - M) return;
-    byeTimer = setTimeout(() => {
-      byeTimer = 0;
-      if (!intro.classList.contains("gone")) return;
-      byeOn = true;
-      cancelAnimationFrame(regenRaf); bye.classList.remove("regen");
-      bye.hidden = false; void bye.offsetWidth; bye.classList.add("on");
-      const d = decks[cur]; if (isPlaying && d.w) fadeDeck(d, 0, 1.6);
-      sayJa("またね");
-    }, 3000);
+    byeTimer = setTimeout(() => { byeTimer = 0; sayBye(); }, 3000);
   });
+  function sayBye() {
+    if (byeOn || !intro.classList.contains("gone")) return;
+    byeOn = true;
+    cancelAnimationFrame(regenRaf); bye.classList.remove("regen");
+    bye.hidden = false; void bye.offsetWidth; bye.classList.add("on");
+    const d = decks[cur]; if (isPlaying && d.w) fadeDeck(d, 0, 1.6);
+    sayJa("またね");
+  }
+  // afk: 30 seconds with no mouse, keys, scroll or touch also says goodbye (not while a video is open)
+  const AFK = 30000;
+  let lastAct = performance.now();
+  setInterval(() => {
+    if (document.hidden || byeOn || lightbox.classList.contains("open")) { lastAct = Math.max(lastAct, performance.now() - AFK + 5000); return; }
+    if (performance.now() - lastAct > AFK) sayBye();
+  }, 1000);
   function regen(x, y) {
     // the black screen breaks into blocks that switch off in a wave from (x, y), glowing as they "generate"
     const CS = 22, cols = Math.ceil(innerWidth / CS), rows = Math.ceil(innerHeight / CS);
@@ -4388,6 +4400,13 @@ const PORTFOLIO = {
   };
   document.addEventListener("mouseover", byeBack);
   addEventListener("focus", () => byeBack(null));
+  const wake = (e) => {
+    lastAct = performance.now();
+    if (!byeOn) return;
+    const pt = e.touches ? e.touches[0] : e;
+    byeBack(pt && pt.clientX != null ? pt : null);
+  };
+  for (const ev of ["mousemove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"]) addEventListener(ev, wake, { passive: true });
 
   /* =====================================================================
      MESSAGES — "send message to draco": a notepad, anonymous or named.
