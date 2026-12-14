@@ -846,6 +846,14 @@
   @media (max-width: 600px) { .mt-o { width: 44px; height: 44px; margin: -22px 0 0 -22px; } }
   #scDecks { position: fixed; left: -9999px; top: 0; width: 300px; height: 166px; opacity: 0; pointer-events: none; }
   #scDecks iframe { width: 300px; height: 166px; border: 0; }
+  #ytTv { position: fixed; left: 16px; bottom: 108px; z-index: 52; width: 310px; max-width: calc(100% - 32px); padding: 6px; background: #000; border: 1px solid rgba(255,255,255,.22); border-radius: 12px;
+    box-shadow: 0 0 26px rgba(255,255,255,.16); opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .45s, transform .45s, visibility .45s; }
+  body.yt-on #ytTv { opacity: 1; visibility: visible; transform: none; }
+  #ytTv .yt-bar { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #9a9a9a; padding: 2px 4px 7px; }
+  #ytTv .yt-dot { width: 6px; height: 6px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; animation: blink 1.4s steps(1) infinite; }
+  #ytTv .yt-screen { position: relative; width: 100%; height: 200px; min-width: 200px; border-radius: 8px; overflow: hidden; background: #050505; }
+  #ytTv .yt-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .6s; }
+  #ytTv .yt-screen iframe.on { opacity: 1; z-index: 1; }
   .term-hint { margin-top: 14px; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #4a4a4a; text-align: right; }
   body.on-prices .nav { background: rgba(0,0,0,0.88); border-color: rgba(255,255,255,0.14); }
   body.on-prices .nav .btn.primary { background: #fff; color: #000; }
@@ -1364,6 +1372,7 @@
   </div>
 </div>
 <div id="scDecks" aria-hidden="true"></div>
+<div id="ytTv" aria-label="Now playing on YouTube"><div class="yt-bar"><span class="yt-dot"></span>now playing on YouTube</div><div class="yt-screen" id="ytScreen"></div></div>
 <div class="tc" id="tc" hidden role="dialog" aria-modal="true" aria-label="Terms and conditions">
   <canvas id="tcCanvas" aria-hidden="true"></canvas>
   <div class="tc-card">
@@ -2401,22 +2410,22 @@ const PORTFOLIO = {
      ===================================================================== */
   const SPC = "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02";
   const TRACKS = [
-    { sc: 2343358856, title: "Fête Feeling", artist: "Pz'", start: 0, cover: SPC + "6aff083d75af038fc1f7a0d6", url: "https://soundcloud.com/user-256865929/7-fe-te-feeling-1" },
+    { sc: 2343358856, yt: "v1hJ_bMD1vo", title: "Fête Feeling", artist: "Pz'", start: 0, cover: SPC + "6aff083d75af038fc1f7a0d6", url: "https://soundcloud.com/user-256865929/7-fe-te-feeling-1" },
     { sc: 2444317593, title: "Power", artist: "Molly Santana, Rico Nasty, Pz', Bby Kell", start: 85, cover: SPC + "88cd814fbed16ea0bdd28136", url: "https://soundcloud.com/mollysantana/power" },
-    { sc: 2369778929, title: "tokyo", artist: "Niko Rubio", start: 45, cover: SPC + "e95b8dd89f0a9e52bfe39f96", url: "https://soundcloud.com/nikorubio/tokyo" },
-    { sc: 2336091146, title: "Free Mind", artist: "R8, Nine Vicious", start: 0, cover: SPC + "a6ae95db1d0029ae2de63d15", url: "https://soundcloud.com/user-397465231/free-mind-feat-nine-vicious" },
+    { sc: 2369778929, yt: "3O7ke49wUR0", title: "tokyo", artist: "Niko Rubio", start: 45, cover: SPC + "e95b8dd89f0a9e52bfe39f96", url: "https://soundcloud.com/nikorubio/tokyo" },
+    { sc: 2336091146, yt: "0ee6zD18RGI", title: "Free Mind", artist: "R8, Nine Vicious", start: 0, cover: SPC + "a6ae95db1d0029ae2de63d15", url: "https://soundcloud.com/user-397465231/free-mind-feat-nine-vicious" },
     { sc: 1118019748, title: "Pipe Down", artist: "Drake", start: 0, cover: SPC + "cd945b4e3de57edd28481a3f", url: "https://soundcloud.com/octobersveryown/drake-pipe-down" },
-    { sc: 1728885432, title: "Land", artist: "Pradabagshawty", start: 0, cover: SPC + "dd113d620504c5e2967fa4f9", url: "https://soundcloud.com/00015111-991843743/land-prod-whyceg" },
-    { sc: 2255173433, title: "Free Smoke", artist: "Nine Vicious", start: 0, cover: SPC + "b4a10dd705b4f85453de048b", url: "https://soundcloud.com/ninesomnia/free-smoke" },
+    { sc: 1728885432, yt: "ESTg_JpYoSo", title: "Land", artist: "Pradabagshawty", start: 0, cover: SPC + "dd113d620504c5e2967fa4f9", url: "https://soundcloud.com/00015111-991843743/land-prod-whyceg" },
+    { sc: 2255173433, yt: "ngGE11tIpR0", title: "Free Smoke", artist: "Nine Vicious", start: 0, cover: SPC + "b4a10dd705b4f85453de048b", url: "https://soundcloud.com/ninesomnia/free-smoke" },
     { sc: 2384603310, title: "Routine Rouge", artist: "PARTYNEXTDOOR", start: 0, cover: SPC + "279b3e89d5c179aeb939f588", url: "https://soundcloud.com/partyomo/routine-rouge" },
     { sc: 2015770983, title: "New Tune", artist: "OsamaSon", start: 0, cover: SPC + "0af7d595ff17270e4895f5d3", url: "https://soundcloud.com/osamason/new-tune" },
     { sc: 1716724896, title: "EASE", artist: "heyvelli", start: 0, cover: SPC + "4fae4e754d985752276fcefa", url: "https://soundcloud.com/heyvelli/ease" },
     { sc: 1685274384, title: "Congrats", artist: "OsamaSon", start: 0, cover: SPC + "c1ce808155be3a39c3b1e4cd", url: "https://soundcloud.com/osamason/congrats" },
   ];
   // the Prices page has its own song, looped
-  const PRICE_SONG = { sc: 1592632423, title: "hello world", artist: "Scizzie", start: 0, cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0241f951bc7b3d66c356079506", url: "https://soundcloud.com/scizzie/hello-world" };
+  const PRICE_SONG = { sc: 1592632423, yt: "BNn309Dy30g", title: "hello world", artist: "Scizzie", start: 0, cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0241f951bc7b3d66c356079506", url: "https://soundcloud.com/scizzie/hello-world" };
   // intro / welcome screen song: loops with a long, slow crossfade into itself
-  const INTRO_SONG = { sc: 2254002989, title: "archived memories of a forgotten future", artist: "overscorn", start: 0, fade: 6, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e028130f1c7054c4da7dc6ad052", url: "https://soundcloud.com/overscorn" };
+  const INTRO_SONG = { sc: 2254002989, yt: "kd3lPH01RSQ", title: "archived memories of a forgotten future", artist: "overscorn", start: 0, fade: 6, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e028130f1c7054c4da7dc6ad052", url: "https://soundcloud.com/overscorn" };
   let loopSong = INTRO_SONG;
   const fadeOf = (s) => (s && s.fade) || FADE;
   const songNow = () => loopSong || TRACKS[idx];
@@ -2457,8 +2466,73 @@ const PORTFOLIO = {
     f.allow = "autoplay"; f.title = "SoundCloud player"; f.tabIndex = -1;
     f.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent("https://api.soundcloud.com/tracks/" + TRACKS[0].sc)}&auto_play=false&visual=false&show_artwork=false&buying=false&sharing=false&download=false&show_comments=false&show_playcount=false&show_user=false`;
     deckHost.appendChild(f);
-    return { f, w: null, ready: false, i: -1, vol: 0, dur: 0, pos: 0, adv: false, seek: 0, playing: false, live: false };
+    return { kind: "sc", f, w: null, ready: false, i: -1, vol: 0, dur: 0, pos: 0, adv: false, seek: 0, playing: false, live: false };
   });
+  // backup: official YouTube uploads, for songs SoundCloud can't play in this browser (DRM-only tracks, blocks)
+  const ytDecks = [0, 1].map(() => ({ kind: "yt", f: null, w: null, ready: false, i: -1, vol: 0, dur: 0, pos: 0, adv: false, seek: 0, playing: false, live: false }));
+  decks.push(...ytDecks);
+  const ytScreen = document.getElementById("ytScreen");
+  const YT_EV = { READY: "ready", PLAY: "play", PAUSE: "pause", PLAY_PROGRESS: "progress", FINISH: "finish", ERROR: "error" };
+  // wraps a YouTube player in the same little interface the SoundCloud widget has
+  function ytWidget(d) {
+    const box = document.createElement("div"); ytScreen.appendChild(box);
+    const ev = {}; const fire = (n, x) => (ev[n] || []).forEach((f) => f(x));
+    let p = null, cueCb = null, cueT = 0, tick = 0;
+    const cued = () => { clearTimeout(cueT); const cb = cueCb; cueCb = null; if (cb) cb(); };
+    const startTick = () => { clearInterval(tick); tick = setInterval(() => {
+      const du = (p.getDuration() || 0) * 1000, c = (p.getCurrentTime() || 0) * 1000;
+      fire("progress", { currentPosition: c, relativePosition: du ? c / du : 0 });
+    }, 250); };
+    p = new YT.Player(box, {
+      width: 298, height: 200,
+      playerVars: { controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0, iv_load_policy: 3, modestbranding: 1, origin: location.origin },
+      events: {
+        onReady: () => { d.f = p.getIframe(); d.f.tabIndex = -1; fire("ready"); },
+        onStateChange: (e) => {
+          if (e.data === 5) cued();
+          else if (e.data === 1) { if (cueCb) cued(); startTick(); fire("play"); }
+          else if (e.data === 2) { clearInterval(tick); fire("pause"); }
+          else if (e.data === 0) { clearInterval(tick); fire("finish"); }
+        },
+        onError: () => { clearInterval(tick); cueCb = null; fire("error"); },
+      },
+    });
+    return {
+      bind: (n, f) => (ev[n] = ev[n] || []).push(f),
+      load: (id, o) => { cueCb = o && o.callback; clearTimeout(cueT); cueT = setTimeout(cued, 4000); p.cueVideoById({ videoId: id }); },
+      getCurrentSound: (cb) => cb({ duration: (p.getDuration() || 0) * 1000, policy: "ALLOW" }),
+      play: () => p.playVideo(), pause: () => p.pauseVideo(),
+      setVolume: (v) => p.setVolume(v), seekTo: (ms) => p.seekTo(ms / 1000, true),
+    };
+  }
+  let ytState = 0; const ytWait = [];   // 0 not loaded, 1 loading, 2 ready, 3 failed (blocked by an ad blocker etc.)
+  function ensureYT(cb) {
+    if (ytState >= 2) return cb();
+    ytWait.push(cb);
+    if (ytState === 1) return;
+    ytState = 1;
+    const done = (st) => { if (ytState !== 1) return; ytState = st; ytWait.splice(0).forEach((f) => f()); };
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (prev) prev();
+      let n = 0;
+      ytDecks.forEach((d) => {
+        d.w = ytWidget(d);
+        d.w.bind("ready", () => { if (d.ready) return; d.ready = true; hookDeck(d); if (++n === 2) done(2); });
+      });
+    };
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api"; s.async = true;
+    s.onerror = () => done(3);
+    setTimeout(() => done(3), 15000);
+    document.head.appendChild(s);
+  }
+  // the TV shows whenever a YouTube deck is playing (the active one on top)
+  function ytVisual() {
+    const vis = decks[cur].kind === "yt" && (decks[cur].playing || !decks[cur].live) && decks[cur].i >= 0 && ytState === 2 ? decks[cur] : ytDecks.find((d) => d.playing);
+    document.body.classList.toggle("yt-on", !!vis && ytState === 2);
+    ytDecks.forEach((d) => d.f && d.f.classList.toggle("on", d === vis));
+  }
   let cur = 0, scReady = false;
   function setVol(d, v) { d.vol = v; if (d.w) d.w.setVolume(Math.round(v)); }
   function fadeDeck(d, to, secs, done) {
@@ -2485,23 +2559,37 @@ const PORTFOLIO = {
   })();
   const drmOnly = (s) => { const tr = (s && s.media && s.media.transcodings) || []; return tr.length > 0 && tr.every((x) => /encrypted/.test((x.format && x.format.protocol) || "")); };
   function skipSong(song, i) {
+    if (song.yt && !song.viaYT && ytState !== 3) {   // SoundCloud can't play it here: try the official YouTube upload
+      song.viaYT = true;
+      if (song === loopSong) scPlay(idx); else scPlay(i, lastDir);
+      return;
+    }
     song.blocked = true;
     if (song === loopSong) { loopSong = null; scPlay(idx); return; }
     renderTrack(); scPlay(i + lastDir, lastDir);
   }
-  let playTimer = 0, lastDir = 1;
+  let playTimer = 0, lastDir = 1, playTok = 0;
   function scPlay(i, dir = 1) {
     lastDir = dir;
+    const tok = ++playTok;
     if (!loopSong) { i = nextUsable(i, dir); if (i < 0) return; idx = i; }
     const song = songNow();
     renderTrack(); progress = 0;
     if (!scReady) { wantStart = true; return; }
-    const old = decks[cur]; cur ^= 1; const d = decks[cur];
+    if (song.viaYT && ytState !== 2) {
+      if (ytState === 3) { skipSong(song, i); return; }
+      ensureYT(() => { if (tok === playTok) scPlay(i, dir); });
+      return;
+    }
+    const pool = song.viaYT ? [2, 3] : [0, 1];
+    const old = decks[cur];
+    cur = pool[0] === cur ? pool[1] : pool[1] === cur ? pool[0] : decks[pool[0]].playing ? pool[1] : pool[0];
+    const d = decks[cur];
     d.i = i; d.adv = false; d.live = false; d.pos = 0; d.dur = 0;
     d.fadeIn = Math.max(fadeOf(song), old.playing ? fadeOf(old.song) : 0);
     clearInterval(d._fade); setVol(d, 0);
     d.song = song;
-    d.w.load("https://api.soundcloud.com/tracks/" + song.sc, {
+    d.w.load(d.kind === "yt" ? song.yt : "https://api.soundcloud.com/tracks/" + song.sc, {
       auto_play: false, visual: false, show_artwork: false, buying: false, sharing: false, download: false, show_comments: false,
       callback: () => {
         if (d !== decks[cur] || d.song !== song) return;
@@ -2512,21 +2600,21 @@ const PORTFOLIO = {
           }
           d.dur = s.duration || 0;
           const st = (song.start || 0) * 1000;
-          d.seek = st && st < d.dur - (FADE + 2) * 1000 ? st : 0;
+          d.seek = st && (!d.dur || st < d.dur - (FADE + 2) * 1000) ? st : 0;
           setVol(d, 0); d.w.play();
           clearTimeout(playTimer);
           playTimer = setTimeout(() => {
             if (d.live || d !== decks[cur] || d.song !== song) return;
             if (userStarted) skipSong(song, i);              // sound is already unlocked, so this track just won't play here
             else { setPlaying(false); wantStart = true; }    // autoplay blocked: the first click starts it
-          }, userStarted ? 5000 : 1800);
+          }, userStarted ? (d.kind === "yt" ? 9000 : 5000) : 1800);
         });
       },
     });
-    if (old.playing) fadeDeck(old, 0, Math.max(fadeOf(old.song), fadeOf(song)), () => old.w.pause());
+    if (old.playing && old !== d) fadeDeck(old, 0, Math.max(fadeOf(old.song), fadeOf(song)), () => old.w.pause());
   }
   function hookDeck(d) {
-    const E = SC.Widget.Events;
+    const E = d.kind === "yt" ? YT_EV : SC.Widget.Events;
     d.w.bind(E.PLAY, () => {
       d.playing = true;
       if (d !== decks[cur]) return;
@@ -2543,8 +2631,7 @@ const PORTFOLIO = {
     d.w.bind(E.FINISH, () => { d.playing = false; if (d === decks[cur] && !d.adv) { d.adv = true; scPlay(idx + 1); } });
     d.w.bind(E.ERROR, () => {
       if (d !== decks[cur] || !d.song) return;
-      d.song.blocked = true;
-      if (d.song === loopSong) { loopSong = null; scPlay(idx); } else { renderTrack(); scPlay(d.i + lastDir, lastDir); }
+      skipSong(d.song, d.i);
     });
   }
   function musicToggle() {
@@ -2561,7 +2648,7 @@ const PORTFOLIO = {
   scApi.src = "https://w.soundcloud.com/player/api.js"; scApi.async = true;
   scApi.onload = () => {
     let n = 0;
-    decks.forEach((d) => {
+    decks.filter((d) => d.kind === "sc").forEach((d) => {
       d.w = SC.Widget(d.f);
       d.w.bind(SC.Widget.Events.READY, () => {
         if (d.ready) return; d.ready = true; hookDeck(d);
@@ -2614,6 +2701,7 @@ const PORTFOLIO = {
   };
   intro.addEventListener("click", (e) => { if (intro.classList.contains("gone")) return; if (e.isTrusted && fine && ffSwallowClick()) return; enter(); });
   function updateProgress() {
+    ytVisual();
     const d = decks[cur];
     if (isPlaying && d.dur && d.posAt) progress = Math.min(1, (d.pos + Math.min(1200, performance.now() - d.posAt)) / d.dur);   // smooth between SoundCloud's ticks
     plProg.style.transform = `scaleX(${progress.toFixed(4)})`;
@@ -3511,7 +3599,7 @@ const PORTFOLIO = {
   });
   function renderMusicPage() {
     const t = TRACKS[idx];
-    mtLabel.src = t.cover; mtSong.textContent = t.title; mtArtist.textContent = t.artist; mtSc.href = t.url;
+    mtLabel.src = t.cover; mtSong.textContent = t.title; mtArtist.textContent = t.artist; mtSc.href = t.viaYT ? "https://www.youtube.com/watch?v=" + t.yt : t.url; mtSc.textContent = t.viaYT ? "streaming from YouTube ↗" : "streaming from SoundCloud ↗";
     mtPlay.innerHTML = isPlaying ? ICON_PAUSE.replace(/14/g, "20") : ICON_PLAY.replace(/14/g, "20");
     orbs.forEach((o, i) => { o.el.hidden = i === idx; o.el.classList.toggle("blocked", !!TRACKS[i].blocked); });
   }
