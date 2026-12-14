@@ -728,7 +728,7 @@
   .tc-close:hover { box-shadow: 0 0 24px rgba(255,255,255,.6); }
   /* ================= MUSIC — "my taste" (black · yellow · white · blue) ================= */
   .music-page { --my: #ffd84d; --mb: #4da3ff; position: relative; min-height: 100vh; }
-  #musfx { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; background: #000; }
+  #musfx { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; background: #082a33; image-rendering: pixelated; }
   body.on-music .nav { background: rgba(0,0,0,.86); border-color: rgba(255,255,255,.14); }
   body.on-music .nav .btn.primary { background: #ffd84d; color: #000; }
   body.on-music .nav-links a.on { background: rgba(77,163,255,.18); color: #fff; }
@@ -785,7 +785,7 @@
   .mt-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--my), #fff, var(--mb)); transform-origin: left; transform: scaleX(0); box-shadow: 0 0 10px #fff; }
   .mt-sc { display: inline-block; margin-top: 14px; font-size: 11px; letter-spacing: .14em; color: #777; text-decoration: none; text-transform: uppercase; }
   .mt-sc:hover { color: #fff; }
-  .mt-tip { margin: 10px 0 0; font-size: 11px; color: #4b4b4b; letter-spacing: .1em; }
+  .mt-tip { margin: 12px 0 0; font-size: 11px; color: #7fa9a3; letter-spacing: .06em; text-shadow: 0 1px 3px #000; }
 
   /* playlists side bar */
   .pls-tab { position: fixed; right: 0; top: 50%; z-index: 30; transform: translateY(-50%); writing-mode: vertical-rl; padding: 18px 10px; font-family: var(--mono); font-size: 12px; letter-spacing: .24em; text-transform: uppercase;
@@ -887,6 +887,49 @@
   #player.audio-mode .pl-prog { display: block; }
   #player.audio-mode .pl-embed, #player.audio-mode .pl-hint { display: none; }
   .pl-list li.nofile { opacity: .35; }
+  #player .pl-prog { display: none; }
+  .rng { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 16px; margin: 0; background: transparent; cursor: pointer; --p: 0%; --ra: #cba6f7; --rb: #89dceb; }
+  .rng:focus-visible { outline: 2px solid var(--ra); outline-offset: 2px; border-radius: 4px; }
+  .rng::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--ra), var(--rb) var(--p), rgba(205,214,244,.14) var(--p)); }
+  .rng::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--ra), var(--rb) var(--p), rgba(205,214,244,.14) var(--p)); }
+  .rng::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 10px var(--rb); transition: transform .15s; }
+  .rng::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 10px var(--rb); }
+  .rng:hover::-webkit-slider-thumb, .rng:active::-webkit-slider-thumb { transform: scale(1.35); }
+  .pl-seek, .pl-vol { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .pl-seek span { width: 30px; text-align: center; flex: none; }
+  .pl-vol { margin-top: 4px; }
+  .pl-vol button, .mt-vol button { width: 26px; height: 26px; flex: none; border: 0; border-radius: 50%; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+  .pl-vol button:hover, .mt-vol button:hover { color: var(--text); background: rgba(205,214,244,.08); }
+  .pl-vol .rng { flex: 0 1 140px; }
+  .pl-genres { display: flex; gap: 6px; overflow-x: auto; padding: 10px 2px 2px; scrollbar-width: none; }
+  .pl-genres::-webkit-scrollbar { display: none; }
+  .pl-genres button { flex: none; display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: .06em; cursor: pointer; }
+  .pl-genres button small { opacity: .6; }
+  .pl-genres button:hover { color: var(--text); border-color: var(--gc, var(--mauve)); }
+  .pl-genres button.on { color: #0b0b12; background: var(--gc, var(--text)); border-color: transparent; }
+  .pl-list { max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
+  .pl-list li { cursor: pointer; }
+  .pl-list li[hidden] { display: none; }
+  .pl-list li span { min-width: 0; display: flex; flex-direction: column; }
+  .pl-list li span b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-list li span em { font-style: normal; font-size: 11px; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-list li small { flex: none; font-size: 9px; text-transform: uppercase; letter-spacing: .06em; }
+  .music-page .rng { --ra: #ffd84d; --rb: #4da3ff; }
+  .mt-seek, .mt-vol { display: flex; align-items: center; gap: 10px; width: min(380px, 84vw); margin: 18px auto 0; font-size: 11px; color: #9ab; }
+  .mt-seek span { width: 34px; flex: none; }
+  .mt-vol { width: min(220px, 60vw); margin-top: 8px; }
+  .mt-vol button { color: #9ab; }
+  .mt-gsec { position: relative; margin-top: 34px; width: min(900px, 94vw); text-align: center; font-family: var(--mono); }
+  .mt-gk { display: block; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #8fd8cf; margin-bottom: 14px; text-shadow: 0 0 10px rgba(94,224,200,.5); }
+  .mt-genres { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .mt-genres button { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(3,18,24,.72); color: #dfeee9; font-family: var(--mono); font-size: 12px; cursor: pointer; backdrop-filter: blur(4px); transition: transform .25s cubic-bezier(.3,1.6,.4,1), border-color .2s, box-shadow .2s, background .2s; }
+  .mt-genres button[data-g=""] { padding-left: 16px; }
+  .mt-genres button:hover { transform: translateY(-2px); border-color: var(--gc, #fff); box-shadow: 0 0 18px -4px var(--gc, #fff); }
+  .mt-genres button.on { background: var(--gc, #ffd84d); color: #061016; border-color: transparent; box-shadow: 0 0 24px -2px var(--gc, #ffd84d); }
+  .mt-genres button small { opacity: .6; }
+  .mt-genres .gc { display: flex; }
+  .mt-genres .gc img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid #061016; margin-left: -9px; }
+  .mt-genres .gc img:first-child { margin-left: 0; }
 
   /* ---- game cards: float, 3D tilt, rip to reveal the vanity ---- */
   .gcard { animation: gfloat var(--fd, 8s) ease-in-out infinite; animation-delay: var(--fdl, 0s); }
@@ -1035,7 +1078,10 @@
     </div>
   </div>
   <div class="pl-prog"><i id="plProg"></i></div>
+  <div class="pl-seek"><span id="plCur">0:00</span><input type="range" class="rng" id="plSeek" min="0" max="1000" value="0" aria-label="Seek through the song"><span id="plDur">0:00</span></div>
+  <div class="pl-vol"><button type="button" id="plMute" aria-label="Mute"></button><input type="range" class="rng" id="plVol" min="0" max="100" value="70" aria-label="Volume"></div>
   <div class="pl-panel">
+    <div class="pl-genres" id="plGenres" role="group" aria-label="Genres"></div>
     <ul class="pl-list" id="plList"></ul>
   </div>
 </div>
@@ -1330,9 +1376,14 @@
         <button type="button" id="mtPlay" class="mt-pp" aria-label="Play or pause"></button>
         <button type="button" id="mtNext" aria-label="Next song"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
       </div>
-      <div class="mt-bar"><i id="mtProg"></i></div>
+      <div class="mt-seek"><span id="mtCur">0:00</span><input type="range" class="rng" id="mtSeek" min="0" max="1000" value="0" aria-label="Seek through the song"><span id="mtDur">0:00</span></div>
+      <div class="mt-vol"><button type="button" id="mtMute" aria-label="Mute"></button><input type="range" class="rng" id="mtVol" min="0" max="100" value="70" aria-label="Volume"></div>
       <a class="mt-sc" id="mtSc" href="#" target="_blank" rel="noopener">streaming from SoundCloud ↗</a>
-      <p class="mt-tip">psst… try clicking the notes floating around</p>
+      <p class="mt-tip">psst… tap a note to catch it, or grab one and fling it at the edge · tap the water to feed the koi</p>
+    </div>
+    <div class="mt-gsec">
+      <span class="mt-gk">browse by genre</span>
+      <div class="mt-genres" id="mtGenres" role="group" aria-label="Genres"></div>
     </div>
   </section>
 
@@ -2623,16 +2674,114 @@ const PORTFOLIO = {
      ===================================================================== */
   const SPC = "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02";
   const TRACKS = [
-    { sc: 2343358856, yt: "v1hJ_bMD1vo", title: "Fête Feeling", artist: "Pz'", start: 0, cover: SPC + "6aff083d75af038fc1f7a0d6", url: "https://soundcloud.com/user-256865929/7-fe-te-feeling-1" },
-    { sc: 1728885432, yt: "ESTg_JpYoSo", title: "Land", artist: "Pradabagshawty", start: 0, cover: SPC + "dd113d620504c5e2967fa4f9", url: "https://soundcloud.com/00015111-991843743/land-prod-whyceg" },
-    { sc: 1716724896, title: "EASE", artist: "heyvelli", start: 0, cover: SPC + "4fae4e754d985752276fcefa", url: "https://soundcloud.com/heyvelli/ease" },
-    { sc: 91425584, title: "World's End Rhapsody", artist: "Nujabes", start: 0, cover: "https://i1.sndcdn.com/artworks-000047600878-sj4zc7-t500x500.jpg", url: "https://soundcloud.com/headhunter0/09-nujabes-worlds-end-rhapsody" },
-    { sc: 1282418275, title: "On One Hand", artist: "LUCKI", start: 0, cover: "https://i1.sndcdn.com/artworks-NAqgL5u6Y9A33OqM-IP57Ww-t500x500.jpg", url: "https://soundcloud.com/user-701532765/on-one-hand-lucki" },
-    { sc: 1674191070, title: "proud", artist: "benjifvr", start: 0, cover: "https://i1.sndcdn.com/artworks-JbSMXmtmKnHFuZTY-qda3Tw-t500x500.jpg", url: "https://soundcloud.com/benjifvr/proud" },
-    { sc: 2321631197, title: "frontline", artist: "viss", start: 0, cover: "https://i1.sndcdn.com/artworks-2R7ny4QtS291QF2x-NvbdGA-t500x500.jpg", url: "https://soundcloud.com/vissfd/frontline" },
-    { sc: 1436259790, title: "protect yourself", artist: "velli", start: 0, cover: "https://i1.sndcdn.com/avatars-8insyWaWkg4JeTyC-CjrcUA-t500x500.jpg", url: "https://soundcloud.com/vellievol/protect-yourself" },
-    { sc: 2240119556, title: "Havana", artist: "Pz'", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0257bbd7d01640d557ebfce6e5", url: "https://soundcloud.com/user-256865929/havana-pr0d-rue" },
-    { sc: 688772062, title: "You're in Love", artist: "ESPRIT 空想, George Clanton", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029bf7d13db51dfd26eb1e49b0", url: "https://soundcloud.com/joanna-vasquez-380726840/esprit-george-clanton-youre-in-love" },
+    { sc: 2343358856, yt: "v1hJ_bMD1vo", title: "Fête Feeling", artist: "Pz'", start: 0, cover: SPC + "6aff083d75af038fc1f7a0d6", url: "https://soundcloud.com/user-256865929/7-fe-te-feeling-1", genre: "underground" },
+    { sc: 1728885432, yt: "ESTg_JpYoSo", title: "Land", artist: "Pradabagshawty", start: 0, cover: SPC + "dd113d620504c5e2967fa4f9", url: "https://soundcloud.com/00015111-991843743/land-prod-whyceg", genre: "plugg" },
+    { sc: 1716724896, title: "EASE", artist: "heyvelli", start: 0, cover: SPC + "4fae4e754d985752276fcefa", url: "https://soundcloud.com/heyvelli/ease", genre: "underground" },
+    { sc: 91425584, title: "World's End Rhapsody", artist: "Nujabes", start: 0, cover: "https://i1.sndcdn.com/artworks-000047600878-sj4zc7-t500x500.jpg", url: "https://soundcloud.com/headhunter0/09-nujabes-worlds-end-rhapsody", genre: "chill" },
+    { sc: 1282418275, title: "On One Hand", artist: "LUCKI", start: 0, cover: "https://i1.sndcdn.com/artworks-NAqgL5u6Y9A33OqM-IP57Ww-t500x500.jpg", url: "https://soundcloud.com/user-701532765/on-one-hand-lucki", genre: "underground" },
+    { sc: 1674191070, title: "proud", artist: "benjifvr", start: 0, cover: "https://i1.sndcdn.com/artworks-JbSMXmtmKnHFuZTY-qda3Tw-t500x500.jpg", url: "https://soundcloud.com/benjifvr/proud", genre: "plugg" },
+    { sc: 2321631197, title: "frontline", artist: "viss", start: 0, cover: "https://i1.sndcdn.com/artworks-2R7ny4QtS291QF2x-NvbdGA-t500x500.jpg", url: "https://soundcloud.com/vissfd/frontline", genre: "underground" },
+    { sc: 1436259790, title: "protect yourself", artist: "velli", start: 0, cover: "https://i1.sndcdn.com/avatars-8insyWaWkg4JeTyC-CjrcUA-t500x500.jpg", url: "https://soundcloud.com/vellievol/protect-yourself", genre: "underground" },
+    { sc: 2240119556, title: "Havana", artist: "Pz'", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0257bbd7d01640d557ebfce6e5", url: "https://soundcloud.com/user-256865929/havana-pr0d-rue", genre: "underground" },
+    { sc: 688772062, title: "You're in Love", artist: "ESPRIT 空想, George Clanton", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029bf7d13db51dfd26eb1e49b0", url: "https://soundcloud.com/joanna-vasquez-380726840/esprit-george-clanton-youre-in-love", genre: "chill" },
+    // from my Spotify playlists: only songs the artist uploaded to SoundCloud themselves, playable in full here
+    { sc: 1812176694, title: "just score it", artist: "OsamaSon", start: 0, cover: "https://i1.sndcdn.com/artworks-NPVHmCCnnIRn5LtC-gTlnUA-t500x500.jpg", url: "https://soundcloud.com/osamason/just-score-it-prod-gyro-lil-o", genre: "rage" },
+    { sc: 1560560893, title: "déjà vu", artist: "HavinMotion", start: 0, cover: "https://i1.sndcdn.com/artworks-AuW2kEaz9dNZAJGy-n45XRQ-t500x500.jpg", url: "https://soundcloud.com/draco-922022068/deja-vu", genre: "plugg" },
+    { sc: 1278197152, title: "4pf", artist: "Devstacks", start: 0, cover: "https://i1.sndcdn.com/artworks-52abWmN19IhET5xO-yuVmVQ-t500x500.jpg", url: "https://soundcloud.com/devstacks/4pf-prod-sadbalmain-snoozed", genre: "plugg" },
+    { sc: 1933030028, title: "Death of Me", artist: "1oneam", start: 0, cover: "https://i1.sndcdn.com/artworks-42eiOLDPYlGDBCen-IgFmcw-t500x500.jpg", url: "https://soundcloud.com/xx1oneam/death-of-me", genre: "plugg" },
+    { sc: 1445549863, title: "imwhatahoeneed", artist: "m4tthew", start: 0, cover: "https://i1.sndcdn.com/artworks-vIi2X6L9VU759wlx-iUcdYQ-t500x500.jpg", url: "https://soundcloud.com/db4m4tthew/imwhatahoeneed", genre: "plugg" },
+    { sc: 317594985, title: "Let It Go", artist: "Playboi Carti", start: 0, cover: "https://i1.sndcdn.com/artworks-000217724719-mqj9o0-t500x500.jpg", url: "https://soundcloud.com/playboicarti/let-it-go-1", genre: "rage" },
+    { sc: 1502163529, title: "shoot", artist: "heyvelli", start: 0, cover: "https://i1.sndcdn.com/artworks-6T9hauV6N459euOd-Zplf3w-t500x500.jpg", url: "https://soundcloud.com/heyvelli/shoot", genre: "underground" },
+    { sc: 1488772576, title: "312 mb", artist: "KENTENSHI", start: 0, cover: "https://i1.sndcdn.com/artworks-KtaOs7nca0oekNyU-gYdRLg-t500x500.jpg", url: "https://soundcloud.com/ken-tenshi-849546445/312mb", genre: "alt" },
+    { sc: 993344914, title: "thrax", artist: "SSGKobe", start: 0, cover: "https://i1.sndcdn.com/artworks-z0YLhiOn6PVYXZR9-WJInxA-t500x500.jpg", url: "https://soundcloud.com/ssgko/ssgkobe-thrax", genre: "rage" },
+    { sc: 583596147, title: "What You Heard", artist: "Sonder", start: 0, cover: "https://i1.sndcdn.com/artworks-000497317302-nvb9u0-t500x500.jpg", url: "https://soundcloud.com/sonder/what-you-heard", genre: "rnb" },
+    { sc: 1368414649, title: "eyes", artist: "heyvelli", start: 0, cover: "https://i1.sndcdn.com/artworks-BnMCk0eLq80yt9qD-JTw79A-t500x500.jpg", url: "https://soundcloud.com/heyvelli/eyes", genre: "underground" },
+    { sc: 1299935257, title: "Porsche Truck", artist: "ICYTWAT", start: 0, cover: "https://i1.sndcdn.com/artworks-slPs7otXF43y9lWm-yyiV1Q-t500x500.jpg", url: "https://soundcloud.com/twatwave/porsche-truck", genre: "plugg" },
+    { sc: 1307160898, title: "ruthless", artist: "Rich Amiri", start: 0, cover: "https://i1.sndcdn.com/artworks-UCyQW0qhlj1yqHU6-jWnmug-t500x500.jpg", url: "https://soundcloud.com/richamiri/ruthless", genre: "underground" },
+    { sc: 1823761800, title: "Hermes Sheets", artist: "ian", start: 0, cover: "https://i1.sndcdn.com/artworks-srhnbzD0rBChRhL0-uv7Dew-t500x500.jpg", url: "https://soundcloud.com/suburbancerberus/hermes-sheets", genre: "rage" },
+    { sc: 2170373877, title: "Flex", artist: "Playboi Carti, Leven Kali", start: 0, cover: "https://i1.sndcdn.com/artworks-ImAAtpqoeF6Qhe1V-9Z7u5Q-t500x500.jpg", url: "https://soundcloud.com/playboi-carti-913956893/playboi-carti-flex-official", genre: "rage" },
+    { sc: 1520251738, title: "ev/su", artist: "rexv2", start: 0, cover: "https://i1.sndcdn.com/artworks-ExrDXfIqA31koVp2-RW33UQ-t500x500.jpg", url: "https://soundcloud.com/rexv2/evsu", genre: "underground" },
+    { sc: 2016894203, title: "Gemini", artist: "rexv2", start: 0, cover: "https://i1.sndcdn.com/artworks-VfZnmUNqNjAj1TM3-nqxa0g-t500x500.jpg", url: "https://soundcloud.com/rexv2/gemini", genre: "underground" },
+    { sc: 1901398800, title: "thanks hedi!", artist: "diamond*", start: 0, cover: "https://i1.sndcdn.com/artworks-ar1ag7Bgit4N0syy-S0xhPg-t500x500.jpg", url: "https://soundcloud.com/diamond-554292457/thanks-hedi-x-zayslatty", genre: "underground" },
+    { sc: 2225411393, title: "eye test", artist: "Viss", start: 0, cover: "https://i1.sndcdn.com/artworks-uVk9ilAIvQVsHULe-33KR1w-t500x500.jpg", url: "https://soundcloud.com/vissfd/eye-test", genre: "underground" },
+    { sc: 2262758894, title: "i like to ramble", artist: "Viss", start: 0, cover: "https://i1.sndcdn.com/artworks-HcAGHaSh5odZb4P7-tyuelg-t500x500.jpg", url: "https://soundcloud.com/vissfd/i-like-to-ramble-1", genre: "underground" },
+    { sc: 1501912612, title: "dumb", artist: "heyvelli", start: 0, cover: "https://i1.sndcdn.com/artworks-6T9hauV6N459euOd-Zplf3w-t500x500.jpg", url: "https://soundcloud.com/heyvelli/dumb", genre: "underground" },
+    { sc: 1975006963, title: "LAUGHIN", artist: "Nettspend", start: 0, cover: "https://i1.sndcdn.com/artworks-JabqEqcwLLeomO6v-OHizyw-t500x500.png", url: "https://soundcloud.com/nettspend/laughin-1", genre: "rage" },
+    { sc: 2153522265, title: "Mary Jane", artist: "Pradabagshawty", start: 0, cover: "https://i1.sndcdn.com/artworks-EcfqlOjxoyy2mqFH-G55nng-t500x500.jpg", url: "https://soundcloud.com/pradabagshawty/mary-jane", genre: "plugg" },
+    { sc: 1951324847, title: "Asakusabashi", artist: "Nine Vicious", start: 0, cover: "https://i1.sndcdn.com/artworks-482lET2zTLJ17vIm-rJkqUg-t500x500.jpg", url: "https://soundcloud.com/ninesomnia/1-aku-w-trns-wav", genre: "plugg" },
+    { sc: 2179675831, title: "independent", artist: "yiru", start: 0, cover: "https://i1.sndcdn.com/artworks-YwTHy8VMF3DdbM6R-Q0QyCQ-t500x500.jpg", url: "https://soundcloud.com/yiru-been/independent", genre: "plugg" },
+    { sc: 1471594696, title: "baked chicken", artist: "Glo, Che", start: 0, cover: "https://i1.sndcdn.com/artworks-IfZ5QbDFcQeXlM9x-Qjypwg-t500x500.jpg", url: "https://soundcloud.com/glofromda4/baked-chicken-w-che", genre: "rage" },
+    { sc: 1650888186, title: "jeans", artist: "2hollis", start: 0, cover: "https://i1.sndcdn.com/artworks-my2hN5wVoAxZnASJ-mKN8BA-t500x500.jpg", url: "https://soundcloud.com/2hollis/jeans", genre: "alt" },
+    { sc: 2082610116, title: "sleepwalking", artist: "voi", start: 0, cover: "https://i1.sndcdn.com/artworks-DoNdnQqO40yModi0-CLORNw-t500x500.png", url: "https://soundcloud.com/voi9/sleepwalking", genre: "alt" },
+    { sc: 2149243452, title: "memories", artist: "leverfall", start: 0, cover: "https://i1.sndcdn.com/artworks-YY3mJEDwtIF2KVJR-kOyuGg-t500x500.jpg", url: "https://soundcloud.com/leverfall/memories", genre: "chill" },
+    { sc: 1869519552, title: "Don't Worry", artist: "ohsxnta", start: 0, cover: "https://i1.sndcdn.com/artworks-q6uObOkLlTmir0jB-2rRKTw-t500x500.jpg", url: "https://soundcloud.com/ohsxnta/dont-worry", genre: "plugg" },
+    { sc: 1869519747, title: "Say My Name", artist: "ohsxnta", start: 0, cover: "https://i1.sndcdn.com/artworks-q6uObOkLlTmir0jB-2rRKTw-t500x500.jpg", url: "https://soundcloud.com/ohsxnta/say-my-name", genre: "plugg" },
+    { sc: 1933029977, title: "Celebrate", artist: "1oneam", start: 0, cover: "https://i1.sndcdn.com/artworks-42eiOLDPYlGDBCen-IgFmcw-t500x500.jpg", url: "https://soundcloud.com/xx1oneam/celebrate", genre: "plugg" },
+    { sc: 1975006943, title: "Shut Up", artist: "Nettspend", start: 0, cover: "https://i1.sndcdn.com/artworks-JabqEqcwLLeomO6v-OHizyw-t500x500.png", url: "https://soundcloud.com/nettspend/shut-up-1", genre: "rage" },
+    { sc: 1638569838, title: "Me N My Kup", artist: "Ken Carson", start: 0, cover: "https://i1.sndcdn.com/artworks-x0onRvFCoE2qIirN-7iv7vA-t500x500.jpg", url: "https://soundcloud.com/kencarson/me-n-my-kup", genre: "rage" },
+    { sc: 2192236307, title: "wrong", artist: "yiru", start: 0, cover: "https://i1.sndcdn.com/artworks-i2bzrOY6Nv1hGpdX-K1tisg-t500x500.jpg", url: "https://soundcloud.com/yiru-been/wrong", genre: "plugg" },
+    { sc: 1416822850, title: "sky", artist: "m4tthew, ninexteen", start: 0, cover: "https://i1.sndcdn.com/artworks-8hyBHGfuK8MAOusy-RaMnQA-t500x500.jpg", url: "https://soundcloud.com/db4m4tthew/sky-w-ninexteen-me", genre: "plugg" },
+    { sc: 1902903739, title: "Vogue", artist: "1oneam", start: 0, cover: "https://i1.sndcdn.com/artworks-J4EQBAMduRgvpyRG-ZJhH0w-t500x500.jpg", url: "https://soundcloud.com/xx1oneam/vogue", genre: "plugg" },
+    { sc: 1375121152, title: "cable.", artist: "luvblue", start: 0, cover: "https://i1.sndcdn.com/artworks-5eFDdyDOF4YRStTb-bMSzrg-t500x500.jpg", url: "https://soundcloud.com/leonebleu/cable", genre: "rnb" },
+    { sc: 1699757850, title: "kareem", artist: "ayerp", start: 0, cover: "https://i1.sndcdn.com/artworks-02zYVe6wyAREVCI0-rd5qbw-t500x500.jpg", url: "https://soundcloud.com/ayerpk/kareem", genre: "plugg" },
+    { sc: 1443806584, title: "blac chyna", artist: "Che", start: 0, cover: "https://i1.sndcdn.com/artworks-ENVzK04QheeLeReH-UuljsQ-t500x500.jpg", url: "https://soundcloud.com/che/blac-chyna", genre: "rage" },
+    { sc: 1147394404, title: "Wokeup", artist: "Kankan", start: 0, cover: "https://i1.sndcdn.com/artworks-62fAJYyejwterI6X-dQ0JJQ-t500x500.jpg", url: "https://soundcloud.com/fuckkkankan/wokeup", genre: "plugg" },
+    { sc: 1557977458, title: "Black Truck", artist: "Swapa", start: 0, cover: "https://i1.sndcdn.com/artworks-yolRXM80236zRzbz-WMm3xQ-t500x500.jpg", url: "https://soundcloud.com/ochomilly/swapa-black-truck-bl7ckie-nutso", genre: "plugg" },
+    { sc: 1551962782, title: "Real Sex", artist: "Swapa", start: 0, cover: "https://i1.sndcdn.com/artworks-59AozxVRHYS8DTWz-zBllVw-t500x500.jpg", url: "https://soundcloud.com/ochomilly/real-sex-blackie-jc", genre: "plugg" },
+    { sc: 1834253883, title: "Bless Up", artist: "1oneam", start: 0, cover: "https://i1.sndcdn.com/artworks-gzex8mXSyX4SdQww-gFgzig-t500x500.jpg", url: "https://soundcloud.com/xx1oneam/bless-up", genre: "plugg" },
+    { sc: 1475960722, title: "controlla", artist: "mig", start: 0, cover: "https://i1.sndcdn.com/artworks-csYrE2628c0Mljgg-IJyjpw-t500x500.jpg", url: "https://soundcloud.com/mig/controlla", genre: "plugg" },
+    { sc: 1847687325, title: "outta here", artist: "boolymon, 1oneam", start: 0, cover: "https://i1.sndcdn.com/artworks-5gXyBKD6zmLwgb7v-JM1iRQ-t500x500.jpg", url: "https://soundcloud.com/boolymon/1oneam-outta-here", genre: "plugg" },
+    { sc: 830122117, title: "Prada Tune", artist: "LUCKI", start: 0, cover: "https://i1.sndcdn.com/artworks-pWDqpsxpOe8kAyMh-RrCbLQ-t500x500.jpg", url: "https://soundcloud.com/boob7/prada-tune", genre: "underground" },
+    { sc: 1741604706, title: "opp/spinner", artist: "dexelz", start: 0, cover: "https://i1.sndcdn.com/artworks-VyszyLRQbJHHDcl9-gHYoGQ-t500x500.jpg", url: "https://soundcloud.com/sheluvdex007/opp-spinner", genre: "plugg" },
+    { sc: 1601826033, title: "hysteric jeans", artist: "lifelessgarments", start: 0, cover: "https://i1.sndcdn.com/artworks-z8ye0bRY1hIAo8m4-pNBbzw-t500x500.jpg", url: "https://soundcloud.com/5evareligion/hysteric-jeans-mxrtality", genre: "underground" },
+    { sc: 1241703325, title: "AWKWARD FREESTYLE", artist: "Eem Triplin", start: 0, cover: "https://i1.sndcdn.com/artworks-b1IAg4IZXuOFi3ag-LYf0qg-t500x500.jpg", url: "https://soundcloud.com/eemtriplin/awkward-prod-eem-triplin", genre: "underground" },
+    { sc: 1205181682, title: "Cheat Codes", artist: "ICYTWAT", start: 0, cover: "https://i1.sndcdn.com/artworks-v6boiPylGidLuDFy-EVSa8Q-t500x500.jpg", url: "https://soundcloud.com/twatwave/cheat-codes", genre: "plugg" },
+    { sc: 570380973, title: "Politics", artist: "LUCKI", start: 0, cover: "https://i1.sndcdn.com/artworks-000483476436-nr03hm-t500x500.jpg", url: "https://soundcloud.com/boob7/politics", genre: "underground" },
+    { sc: 1619587284, title: "Dead or Alive", artist: "Lil Tecca", start: 0, cover: "https://i1.sndcdn.com/artworks-EHSlOlVJXvzhlTld-gsE8UA-t500x500.jpg", url: "https://soundcloud.com/liltecca/deadoralive", genre: "underground" },
+    { sc: 696410449, title: "4 The Betta", artist: "LUCKI", start: 0, cover: "https://i1.sndcdn.com/artworks-000613060663-vccy6v-t500x500.jpg", url: "https://soundcloud.com/boob7/4thebetta", genre: "underground" },
+    { sc: 774714985, title: "After Party", artist: "Don Toliver", start: 0, cover: "https://i1.sndcdn.com/artworks-MUe0sOoezI9ORG2U-YTIzhA-t500x500.jpg", url: "https://soundcloud.com/dontoliver/after-party", genre: "rnb" },
+    { sc: 1283301064, title: "JACKIE BROWN", artist: "Brent Faiyaz", start: 0, cover: "https://i1.sndcdn.com/artworks-O2SRR9SCgyRq4u4v-eAojjA-t500x500.jpg", url: "https://soundcloud.com/brentfaiyaz/jackie-brown-5", genre: "rnb" },
+    { sc: 1422616057, title: "WALKED IN", artist: "Eem Triplin", start: 0, cover: "https://i1.sndcdn.com/artworks-2Y5z5tOETzOjwEDM-ovvl0A-t500x500.jpg", url: "https://soundcloud.com/eemtriplin/walked-in-prod-sauron", genre: "underground" },
+    { sc: 1459924897, title: "if looks could kill", artist: "Destroy Lonely", start: 0, cover: "https://i1.sndcdn.com/artworks-OCMocoQ2WryGhN4h-IMKFVg-t500x500.jpg", url: "https://soundcloud.com/destroylonely/if-looks-could-kill", genre: "rage" },
+    { sc: 1383166087, title: "NEVEREVER", artist: "Destroy Lonely", start: 0, cover: "https://i1.sndcdn.com/artworks-zxRlzPHe29I4LwIV-yUhN2w-t500x500.jpg", url: "https://soundcloud.com/destroylonely/neverever", genre: "rage" },
+    { sc: 1321781560, title: "VTMNTSCOAT", artist: "Destroy Lonely", start: 0, cover: "https://i1.sndcdn.com/artworks-NwzZ9ZinotLsUjdQ-QDh3SQ-t500x500.jpg", url: "https://soundcloud.com/destroylonely/vtmntscoat", genre: "rage" },
+    { sc: 317594712, title: "Magnolia", artist: "Playboi Carti", start: 0, cover: "https://i1.sndcdn.com/artworks-000217724759-2g2j7z-t500x500.jpg", url: "https://soundcloud.com/playboicarti/magnolia-1", genre: "rage" },
+    { sc: 1315814029, title: "KILL BILL - Fast", artist: "SONNY", start: 0, cover: "https://i1.sndcdn.com/artworks-6qesQKfdZG4wnc1e-1gvucQ-t500x500.jpg", url: "https://soundcloud.com/hatesonny/kill-bill-fast-3", genre: "rage" },
+    { sc: 1869519864, title: "Just Me", artist: "ohsxnta", start: 0, cover: "https://i1.sndcdn.com/artworks-q6uObOkLlTmir0jB-2rRKTw-t500x500.jpg", url: "https://soundcloud.com/ohsxnta/just-me", genre: "plugg" },
+    { sc: 1980501163, title: "F&N", artist: "Nine Vicious", start: 0, cover: "https://i1.sndcdn.com/artworks-C5Bkrmrw3QRAM0cs-SgUF5w-t500x500.jpg", url: "https://soundcloud.com/ninesomnia/f-n-prod-saint-chxncex", genre: "plugg" },
+    { sc: 1858323573, title: "money order", artist: "m4tthew", start: 0, cover: "https://i1.sndcdn.com/artworks-l5IhPpaf3vrHzHN0-bhKSHw-t500x500.jpg", url: "https://soundcloud.com/db4m4tthew/moneyhoarder", genre: "plugg" },
+    { sc: 1777267908, title: "born2begreat", artist: "untiljapan", start: 0, cover: "https://i1.sndcdn.com/artworks-WudNnloAsevjgPEl-lAJ6gg-t500x500.jpg", url: "https://soundcloud.com/untiljapan/born4greatness-prod-revisitingearth", genre: "plugg" },
+    { sc: 1576268164, title: "SMS", artist: "Protect", start: 0, cover: "https://i1.sndcdn.com/artworks-lg4QIzuzyuaHK9e9-2UXdXw-t500x500.jpg", url: "https://soundcloud.com/seeingfaces/sms", genre: "plugg" },
+    { sc: 700835827, title: "RIP Act", artist: "LUCKI", start: 0, cover: "https://i1.sndcdn.com/artworks-000620029918-b4jvru-t500x500.jpg", url: "https://soundcloud.com/boob7/rip-act", genre: "underground" },
+    { sc: 297123791, title: "Options", artist: "LUCKI", start: 0, cover: "https://i1.sndcdn.com/artworks-000221290344-9qvzbm-t500x500.jpg", url: "https://soundcloud.com/boob7/options-prod-f1lthy", genre: "underground" },
+    { sc: 1560541165, title: "LENS", artist: "luvblue", start: 0, cover: "https://i1.sndcdn.com/artworks-3BabCWUFfRirKcvt-kVkGxA-t500x500.jpg", url: "https://soundcloud.com/leonebleu/lens-1", genre: "rnb" },
+    { sc: 1487673061, title: "cts-v", artist: "OsamaSon", start: 0, cover: "https://i1.sndcdn.com/artworks-4TVLPiksEYIdLXgm-7zVpmQ-t500x500.jpg", url: "https://soundcloud.com/osamason/cts-v-prod-thrty", genre: "rage" },
+    { sc: 1897932177, title: "high baby", artist: "Swapa", start: 0, cover: "https://i1.sndcdn.com/artworks-GIMdR8W1ciHxc5Cg-6myl2Q-t500x500.jpg", url: "https://soundcloud.com/ochomilly/high-baby", genre: "plugg" },
+    { sc: 2054341724, title: "OPM BABI", artist: "Playboi Carti", start: 0, cover: "https://i1.sndcdn.com/artworks-SsJzGzLuFrqwVmCQ-U72M0g-t500x500.png", url: "https://soundcloud.com/playboicarti/opm-babi-1", genre: "rage" },
+    { sc: 1195358893, title: "NEW JACK CITY", artist: "Eem Triplin", start: 0, cover: "https://i1.sndcdn.com/artworks-6C6cZOmhyMuXonEQ-N8UniA-t500x500.jpg", url: "https://soundcloud.com/eemtriplin/new-jack-city-prod-sauron", genre: "underground" },
+    { sc: 1893303495, title: "stay", artist: "Nextime, We Are Not Friends", start: 0, cover: "https://i1.sndcdn.com/artworks-DAegzCFyWC00cyDo-LVaeBg-t500x500.jpg", url: "https://soundcloud.com/nextime/stay", genre: "alt" },
+    { sc: 2049693660, title: "you never found the letter i left for you", artist: "outoftouch", start: 0, cover: "https://i1.sndcdn.com/artworks-MF6ntrlTeK5I0cLz-7K77IQ-t500x500.png", url: "https://soundcloud.com/foreveroutoftouch/you-never-found-the-letter-i", genre: "chill" },
+    { sc: 2026069912, title: "Texting", artist: "leverfall", start: 0, cover: "https://i1.sndcdn.com/artworks-SjWh5PzsqH8ngfFA-yzf6Qg-t500x500.jpg", url: "https://soundcloud.com/leverfall/texting", genre: "chill" },
+    { sc: 1797420322, title: "Dramamine", artist: "Flawed Mangoes", start: 0, cover: "https://i1.sndcdn.com/artworks-DlyyU30QzhrE1VXu-pYJ51A-t500x500.jpg", url: "https://soundcloud.com/flamingoflamingoflamingo/dramamine", genre: "chill" },
+    { sc: 1744822059, title: "A New Kind Of Love - Demo", artist: "Frou Frou, Imogen Heap, Guy Sigsworth", start: 0, cover: "https://i1.sndcdn.com/artworks-ahoXcBckN3rySaAt-oeV3vA-t500x500.jpg", url: "https://soundcloud.com/imogenheap/froufrou-a-new-kind-of-love", genre: "chill" },
+    { sc: 1987438455, title: "All For Nothing", artist: "Zachariehs", start: 0, cover: "https://i1.sndcdn.com/artworks-5JDVVrXyh3fchdCq-meNDQw-t500x500.jpg", url: "https://soundcloud.com/zachariehs/all-for-nothing", genre: "chill" },
+    { sc: 1325406760, title: "cats in the cold", artist: "mage tears", start: 0, cover: "https://i1.sndcdn.com/artworks-Ecg8BdshdOCDM9e1-7yYvEg-t500x500.jpg", url: "https://soundcloud.com/magetears/cats-in-the-cold", genre: "alt" },
+    { sc: 2006263119, title: "Waiting", artist: "leverfall", start: 0, cover: "https://i1.sndcdn.com/artworks-tKr76G9iajALoSE2-j5jyBg-t500x500.png", url: "https://soundcloud.com/leverfall/waiting", genre: "chill" },
+    { sc: 36331014, title: "owesome", artist: "a picture of her", start: 0, cover: "https://i1.sndcdn.com/artworks-000018219607-ce6sgu-t500x500.jpg", url: "https://soundcloud.com/a_picture_of_her/01-owesome", genre: "alt" },
+    { sc: 1122973153, title: "Mona Lisa", artist: "Brentrambo, LUCKI", start: 0, cover: "https://i1.sndcdn.com/artworks-ZZqYpV2plB9z7ISG-vzskMQ-t500x500.jpg", url: "https://soundcloud.com/brentrambo/mona-lisa-ft-lucki", genre: "underground" },
+    { sc: 847149550, title: "Dead Man Walking", artist: "Brent Faiyaz", start: 0, cover: "https://i1.sndcdn.com/artworks-EWGQfFzWOFmxxRGs-ngAHkw-t500x500.jpg", url: "https://soundcloud.com/brentfaiyaz/deadman_walking", genre: "rnb" },
+    { sc: 1324549021, title: "swaggin like this (with Lancey Foux)", artist: "tana, Lancey Foux", start: 0, cover: "https://i1.sndcdn.com/artworks-UFPSnbjq98LIaCNM-htETjw-t500x500.jpg", url: "https://soundcloud.com/tana/swaggin", genre: "rage" },
+    { sc: 1502411878, title: "wonder if you care", artist: "flyingfish", start: 0, cover: "https://i1.sndcdn.com/artworks-EIBc5izyu6U1Howo-yMIXGA-t500x500.jpg", url: "https://soundcloud.com/realflyingfish/wonder-if-u-care", genre: "alt" },
+    { sc: 1457515864, title: "Gostyle 2023 Freestyle", artist: "Jace!", start: 0, cover: "https://i1.sndcdn.com/artworks-xwmV0kh5PpEGbV03-munHFA-t500x500.jpg", url: "https://soundcloud.com/iayzeofficial/gostyle-2023-freestyle", genre: "rage" },
+    { sc: 2081112687, title: "strangers", artist: "proderics, melodybloom", start: 0, cover: "https://i1.sndcdn.com/artworks-EtfhjDzTZ95WMECF-3gydvA-t500x500.png", url: "https://soundcloud.com/proderics/062a759c-7924-4174-90c8-eab4a33fd328", genre: "chill" },
+    { sc: 1412226700, title: "leave me alone", artist: "heyvelli", start: 0, cover: "https://i1.sndcdn.com/artworks-aLRrzkUrJZ0GCft6-VlQbrA-t500x500.jpg", url: "https://soundcloud.com/heyvelli/leave-me-alone", genre: "underground" },
+    { sc: 303826009, title: "Comfort Chain", artist: "Instupendo", start: 0, cover: "https://i1.sndcdn.com/artworks-000203993398-og7wgp-t500x500.jpg", url: "https://soundcloud.com/instupendo/comfort-chain", genre: "chill" },
+    { sc: 1159532173, title: "HIRATHAE", artist: "KENTENSHI", start: 0, cover: "https://i1.sndcdn.com/artworks-DDjxiRXAzoQgx4A8-EmyxFQ-t500x500.jpg", url: "https://soundcloud.com/ken-tenshi-849546445/hirathae", genre: "alt" },
+    { sc: 1203095680, title: "paranoia", artist: "KENTENSHI", start: 0, cover: "https://i1.sndcdn.com/artworks-x1nt52AScKHixatw-fsAQ7g-t500x500.jpg", url: "https://soundcloud.com/ken-tenshi-849546445/paranoia", genre: "alt" },
+    { sc: 1218057970, title: "this feeling", artist: "Øneheart", start: 0, cover: "https://i1.sndcdn.com/artworks-QLpJDRMe75xMm3TT-y6rK0g-t500x500.jpg", url: "https://soundcloud.com/oneheartisok/this-feeling", genre: "chill" },
+    { sc: 1196181796, title: "snowfall", artist: "Øneheart, reidenshi", start: 0, cover: "https://i1.sndcdn.com/artworks-Ux6IuXe2JRJQ6bTf-HF3m7w-t500x500.jpg", url: "https://soundcloud.com/myabandonedhome/snowfall-w-oneheart", genre: "chill" },
+    { sc: 249799297, title: "Loving Machine", artist: "TV Girl", start: 0, cover: "https://i1.sndcdn.com/artworks-000149339769-4htp49-t500x500.jpg", url: "https://soundcloud.com/tv-girl/loving-machine", genre: "alt" },
+    { sc: 1727957253, title: "skin", artist: "otuka", start: 0, cover: "https://i1.sndcdn.com/artworks-W9SVQPMxgZA8kTIi-tO57CQ-t500x500.jpg", url: "https://soundcloud.com/otukaa/skin", genre: "chill" },
   ];
   // the Prices page has its own song, looped
   const PRICE_SONG = { sc: 1592632423, yt: "BNn309Dy30g", title: "hello world", artist: "Scizzie", start: 0, cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0241f951bc7b3d66c356079506", url: "https://soundcloud.com/scizzie/hello-world" };
@@ -2641,7 +2790,19 @@ const PORTFOLIO = {
   let loopSong = INTRO_SONG;
   const fadeOf = (s) => (s && s.fade) || FADE;
   const songNow = () => loopSong || TRACKS[idx];
-  const FADE = 2.5, VOL = 70;
+  const GENRES = [
+    { key: "rage", name: "rage", c: "#ff5d5d" },
+    { key: "plugg", name: "plugg & pluggnb", c: "#c39bff" },
+    { key: "underground", name: "underground rap", c: "#4da3ff" },
+    { key: "rnb", name: "r&b", c: "#ff9fc8" },
+    { key: "alt", name: "alt & hyperpop", c: "#7dffb0" },
+    { key: "chill", name: "chill & ambient", c: "#9fe8ff" },
+  ];
+  let genre = null;   // null = everything; otherwise the playlist only goes through that genre
+  const inGenre = (t) => !genre || t.genre === genre;
+  const FADE = 2.5;
+  let VOL = 70;
+  try { const v = localStorage.getItem("dv-vol"); if (v !== null && isFinite(+v)) VOL = Math.max(0, Math.min(100, +v)); } catch (e) {}
   const player = document.getElementById("player");
   const plTitle = document.getElementById("plTitle"), plIdx = document.getElementById("plIdx"), plCover = document.getElementById("plCover");
   const plList = document.getElementById("plList"), plPlay = document.getElementById("plPlay"), plProg = document.getElementById("plProg");
@@ -2653,14 +2814,16 @@ const PORTFOLIO = {
 
   TRACKS.forEach((t, i) => {
     const li = document.createElement("li");
-    li.innerHTML = `<img src="${t.cover}" alt=""><span>${t.title}</span><small>${t.start ? "from " + fmtS(t.start) : ""}</small>`;
-    li.addEventListener("click", () => playIndex(i));
+    const gg = GENRES.find((g) => g.key === t.genre);
+    li.innerHTML = `<img src="${t.cover}" alt="" loading="lazy"><span><b>${t.title}</b><em>${t.artist}</em></span><small style="color:${gg ? gg.c : "inherit"}">${gg ? gg.name : ""}</small>`;
+    li.addEventListener("click", () => pickTrack(i));
     plList.appendChild(li);
   });
   function renderTrack() {
     const t = songNow();
-    plTitle.textContent = t.title; plCover.src = t.cover; plIdx.textContent = loopSong ? "∞ loop" : `${idx + 1} / ${TRACKS.length}`;
-    [...plList.children].forEach((li, i) => { li.classList.toggle("on", i === idx); li.classList.toggle("nofile", !!TRACKS[i].blocked); });
+    const pool = TRACKS.filter(inGenre);
+    plTitle.textContent = t.title; plCover.src = t.cover; plIdx.textContent = loopSong ? "∞ loop" : `${pool.indexOf(t) + 1} / ${pool.length}`;
+    [...plList.children].forEach((li, i) => { li.classList.toggle("on", i === idx); li.classList.toggle("nofile", !!TRACKS[i].blocked); li.hidden = !inGenre(TRACKS[i]); });
     trackListeners.forEach((f) => f());
   }
   function setPlaying(on) {
@@ -2757,7 +2920,8 @@ const PORTFOLIO = {
     }, 50);
   }
   function nextUsable(i, dir = 1) {
-    for (let k = 0; k < TRACKS.length; k++) { const j = ((i + k * dir) % TRACKS.length + TRACKS.length) % TRACKS.length; if (!TRACKS[j].blocked) return j; }
+    for (let k = 0; k < TRACKS.length; k++) { const j = ((i + k * dir) % TRACKS.length + TRACKS.length) % TRACKS.length; if (!TRACKS[j].blocked && inGenre(TRACKS[j])) return j; }
+    if (genre) { genre = null; renderGenres(); return nextUsable(i, dir); }   // nothing left in this genre: back to everything
     return -1;
   }
   // some SoundCloud tracks only stream DRM-encrypted: browsers without a DRM module (some in-app/embedded browsers) can't play them
@@ -2872,6 +3036,70 @@ const PORTFOLIO = {
 
   /* ---------- front door ---------- */
   function playIndex(i, dir = 1) { pausedByJukebox = false; loopSong = null; scPlay(i, dir); }
+  // a song picked by hand: if it's outside the chosen genre, go back to "all"
+  function pickTrack(i) { if (genre && TRACKS[i].genre !== genre) { genre = null; renderGenres(); } playIndex(i); }
+  const genreHosts = [];
+  function renderGenres() {
+    for (const h of genreHosts) h.querySelectorAll("[data-g]").forEach((b) => { const on = (b.dataset.g || null) === genre; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    renderTrack();
+  }
+  function setGenre(g) {
+    genre = g === genre ? null : g;
+    renderGenres();
+    if (genre && TRACKS[idx].genre !== genre) { const j = nextUsable(0); if (j >= 0) playIndex(j); }
+  }
+  function genreButtons(host, rich) {
+    const all = `<button type="button" data-g="" class="on" aria-pressed="true"><span class="gn">all</span><small>${TRACKS.length}</small></button>`;
+    host.innerHTML = all + GENRES.map((g) => {
+      const list = TRACKS.filter((t) => t.genre === g.key);
+      const covers = rich ? `<span class="gc">${list.slice(0, 3).map((t) => `<img src="${t.cover}" alt="" loading="lazy">`).join("")}</span>` : "";
+      return `<button type="button" data-g="${g.key}" style="--gc:${g.c}" aria-pressed="false">${covers}<span class="gn">${g.name}</span><small>${list.length}</small></button>`;
+    }).join("");
+    host.addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (b) { e.stopPropagation(); setGenre(b.dataset.g || null); } });
+    genreHosts.push(host);
+  }
+  genreButtons(document.getElementById("plGenres"), false);
+  // seek + volume sliders (the mini player and the music page share them)
+  const ICON_VOL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.4 6a8.5 8.5 0 0 1 0 12L17 16.6a6.5 6.5 0 0 0 0-9.2z"/></svg>';
+  const ICON_MUTE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16.3 9.7l1.4-1.4 2.3 2.3 2.3-2.3 1.4 1.4-2.3 2.3 2.3 2.3-1.4 1.4-2.3-2.3-2.3 2.3-1.4-1.4 2.3-2.3z"/></svg>';
+  const seekUIs = [], volUIs = [];
+  let seeking = null, lastVol = VOL || 70;
+  function doSeek(f) {
+    const d = decks[cur];
+    if (!d.w || d.i < 0 && !loopSong || !d.dur) return;
+    let ms = f * d.dur;
+    ms = Math.max(0, Math.min(ms, d.dur - (fadeOf(d.song) + 1) * 1000));
+    if (!d.live) { d.seek = ms; return; }
+    d.w.seekTo(ms); d.pos = ms; d.posAt = performance.now(); progress = ms / d.dur; d.adv = false;
+  }
+  function addSeek(range, curEl, durEl) {
+    const ui = { range, curEl, durEl };
+    range.addEventListener("input", (e) => {
+      e.stopPropagation(); seeking = ui;
+      const d = decks[cur], f = range.value / 1000;
+      range.style.setProperty("--p", f * 100 + "%");
+      if (d.dur) curEl.textContent = fmtS((f * d.dur) / 1000);
+    });
+    range.addEventListener("change", () => { doSeek(range.value / 1000); seeking = null; });
+    ["pointerdown", "click"].forEach((ev) => range.addEventListener(ev, (e) => e.stopPropagation()));
+    seekUIs.push(ui);
+  }
+  function setMasterVol(v) {
+    VOL = Math.max(0, Math.min(100, Math.round(v)));
+    if (VOL > 0) lastVol = VOL;
+    try { localStorage.setItem("dv-vol", VOL); } catch (e) {}
+    const d = decks[cur];
+    if (d.live && isPlaying && !d._pausing) { clearInterval(d._fade); setVol(d, VOL); }
+    for (const u of volUIs) { u.range.value = VOL; u.range.style.setProperty("--p", VOL + "%"); u.btn.innerHTML = VOL ? ICON_VOL : ICON_MUTE; u.btn.setAttribute("aria-label", VOL ? "Mute" : "Unmute"); }
+  }
+  function addVol(range, btn) {
+    volUIs.push({ range, btn });
+    range.addEventListener("input", (e) => { e.stopPropagation(); setMasterVol(+range.value); });
+    btn.addEventListener("click", (e) => { e.stopPropagation(); setMasterVol(VOL ? 0 : lastVol); });
+    ["pointerdown", "click"].forEach((ev) => range.addEventListener(ev, (e) => e.stopPropagation()));
+  }
+  addSeek(document.getElementById("plSeek"), document.getElementById("plCur"), document.getElementById("plDur"));
+  addVol(document.getElementById("plVol"), document.getElementById("plMute"));
   // called by the router: Prices fades into its own looping song, leaving fades back to the playlist
   function setPageSong(name) {
     const introUp = !document.getElementById("intro").classList.contains("gone");
@@ -2917,6 +3145,14 @@ const PORTFOLIO = {
     const d = decks[cur];
     if (isPlaying && d.dur && d.posAt) progress = Math.min(1, (d.pos + Math.min(1200, performance.now() - d.posAt)) / d.dur);   // smooth between SoundCloud's ticks
     plProg.style.transform = `scaleX(${progress.toFixed(4)})`;
+    for (const u of seekUIs) {
+      if (u === seeking) continue;
+      const v = Math.round(progress * 1000);
+      if (+u.range.value !== v) { u.range.value = v; u.range.style.setProperty("--p", progress * 100 + "%"); }
+      const c = d.dur ? fmtS((progress * d.dur) / 1000) : "0:00", du = d.dur ? fmtS(d.dur / 1000) : "0:00";
+      if (u.curEl.textContent !== c) u.curEl.textContent = c;
+      if (u.durEl.textContent !== du) u.durEl.textContent = du;
+    }
   }
 
   /* =====================================================================
@@ -3803,13 +4039,13 @@ const PORTFOLIO = {
      pixel boxes + floating notes, and a secret jukebox when you catch a note
      ===================================================================== */
   const mtLabel = document.getElementById("mtLabel"), mtSong = document.getElementById("mtSong"), mtArtist = document.getElementById("mtArtist");
-  const mtPlay = document.getElementById("mtPlay"), mtProg = document.getElementById("mtProg"), mtSc = document.getElementById("mtSc");
+  const mtPlay = document.getElementById("mtPlay"), mtSc = document.getElementById("mtSc");
   const mtOrbit = document.getElementById("mtOrbit"), mtStage = document.getElementById("mtStage");
   const orbs = TRACKS.map((t, i) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "mt-o"; b.setAttribute("aria-label", `Play ${t.title} by ${t.artist}`);
-    b.innerHTML = `<img src="${t.cover}" alt=""><span>${t.title}</span>`;
-    b.addEventListener("click", (e) => { e.stopPropagation(); playIndex(i); });
+    b.innerHTML = `<img src="${t.cover}" alt="" loading="lazy"><span>${t.title}</span>`;
+    b.addEventListener("click", (e) => { e.stopPropagation(); pickTrack(i); });
     mtOrbit.appendChild(b);
     return { el: b, a: 0, show: 0 };
   });
@@ -3817,8 +4053,16 @@ const PORTFOLIO = {
     const t = TRACKS[idx];
     mtLabel.src = t.cover; mtSong.textContent = t.title; mtArtist.textContent = t.artist; mtSc.href = t.viaYT ? "https://www.youtube.com/watch?v=" + t.yt : t.url; mtSc.textContent = t.viaYT ? "streaming from YouTube ↗" : "streaming from SoundCloud ↗";
     mtPlay.innerHTML = isPlaying ? ICON_PAUSE.replace(/14/g, "20") : ICON_PLAY.replace(/14/g, "20");
-    orbs.forEach((o, i) => { o.el.hidden = i === idx; o.el.classList.toggle("blocked", !!TRACKS[i].blocked); });
+    // only the next few songs in the queue orbit the disc (there are a lot of songs now)
+    orbWin = [];
+    for (let k = 1, j = idx; k < TRACKS.length && orbWin.length < 10; k++) { j = (idx + k) % TRACKS.length; if (!TRACKS[j].blocked && inGenre(TRACKS[j])) orbWin.push(orbs[j]); }
+    orbs.forEach((o, i) => { o.el.hidden = !orbWin.includes(o); o.el.classList.toggle("blocked", !!TRACKS[i].blocked); });
   }
+  let orbWin = [];
+  genreButtons(document.getElementById("mtGenres"), true);
+  addSeek(document.getElementById("mtSeek"), document.getElementById("mtCur"), document.getElementById("mtDur"));
+  addVol(document.getElementById("mtVol"), document.getElementById("mtMute"));
+  setMasterVol(VOL);
   trackListeners.push(renderMusicPage);
   renderMusicPage();
   mtPlay.addEventListener("click", () => { pausedByJukebox = false; musicToggle(); });
@@ -3828,7 +4072,7 @@ const PORTFOLIO = {
   function updateOrbit(dt) {
     orbT += dt * (isPlaying ? 0.16 : 0.05);
     const W = mtStage.clientWidth, R = W * 0.43, cx = W / 2, cy = W / 2;
-    const list = orbs.filter((o, i) => i !== idx), n = list.length;
+    const list = orbWin, n = list.length || 1;
     list.forEach((o, k) => {
       // spread evenly round the disc, tilted like a ring, with a little bob
       const a = orbT + (k / n) * Math.PI * 2;
@@ -3859,82 +4103,372 @@ const PORTFOLIO = {
     plsList.appendChild(it);
   });
 
-  /* ---------- background: pixel boxes, floating notes, pixel equalizer ---------- */
+  /* ---------- background: a pixel koi pond (koi, lily pads, lotus, frogs, flies, ripples)
+     + floating notes you can grab, fling, and smash against the sides ---------- */
   const musCv = document.getElementById("musfx"), mg = musCv.getContext("2d");
-  const MCELL = 26, MBOX = 18;
-  let mBoxPat = null;
-  const mLit = Array.from({ length: 70 }, (_, i) => ({ cx: hash(i, 71), cy: hash(i, 72), p: hash(i, 73) * 6.28, sp: 0.3 + hash(i, 74) * 0.9, y: hash(i, 75) < 0.5 }));
-  const GLYPH = ["♪", "♫", "♬", "♩", "♪", "♫"];
-  const notes = [];
-  const pops = [];
-  function spawnNote(W, H, anywhere) {
-    const gold = Math.random() < 0.12;
-    notes.push({ x: Math.random() * W, y: anywhere ? Math.random() * H : H + 30, vy: -(18 + Math.random() * 30), sw: Math.random() * 6.28, swA: 10 + Math.random() * 26,
-      s: 16 + Math.random() * 22, g: GLYPH[(Math.random() * GLYPH.length) | 0], r: (Math.random() - 0.5) * 0.5, gold, a: 0 });
+  const pondCv = document.createElement("canvas"), pg = pondCv.getContext("2d");
+  const shCv = document.createElement("canvas"), sg = shCv.getContext("2d");
+  const bedCv = document.createElement("canvas");
+  let PXS = 4, PW = 0, PH = 0, pondFor = "";
+  const koi = [], pads = [], frogs = [], pondRips = [], glints = [], flies = [], food = [], clouds = [];
+  const rr = (a, b) => a + Math.random() * (b - a);
+  const pk = (a) => a[(Math.random() * a.length) | 0];
+  // crisp pixel shapes (no anti-aliasing, so it stays true pixel art when scaled up)
+  function disc(g, x, y, r, c) {
+    g.fillStyle = c; x = Math.round(x); y = Math.round(y);
+    const R2 = r * r, ri = Math.floor(r);
+    for (let dy = -ri; dy <= ri; dy++) { const w = Math.floor(Math.sqrt(R2 - dy * dy)); g.fillRect(x - w, y + dy, w * 2 + 1, 1); }
   }
-  function sizeMus() { musCv.width = innerWidth; musCv.height = innerHeight; mBoxPat = null; }
-  let notesInit = false, hoverNote = null;
+  function line(g, x0, y0, x1, y1, c) {
+    g.fillStyle = c; const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+    for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), 1, 1);
+  }
+  function pRing(g, x, y, r, c) {
+    g.fillStyle = c; const n = Math.max(10, Math.ceil(r * 6.3));
+    for (let i = 0; i < n; i++) { const a = (i / n) * 6.283; g.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 1, 1); }
+  }
+  function spriteCanvas(rows, pal) {
+    const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
+    const g = c.getContext("2d");
+    rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+    return c;
+  }
+  const FROG_PAL = { w: "#f4f4e6", k: "#111a12", g: "#5fae4a", d: "#3b7a31", m: "#2c5a26", l: "#b5df78" };
+  const FROG = spriteCanvas(["..ww...ww..", ".wkw...wkw.", ".ggggggggg.", "ggdgggggdgg", "gggmmmmmggg", "dgglllllggd", "dd.ggggg.dd", ".d.......d."], FROG_PAL);
+  const FROG_J = spriteCanvas(["..ww...ww..", ".wkw...wkw.", ".ggggggggg.", "ggdgggggdgg", "gggmmmmmggg", ".gglllllgg.", "..d.ggg.d..", ".d.......d.", "d.........d"], FROG_PAL);
+  const LOTUS = spriteCanvas(["....p....", "..p.P.p..", ".pPpPpPp.", "pPPyyyPPp", ".pPyYyPp.", "pPPyyyPPp", ".pPpPpPp.", "..p.P.p..", "....p...."],
+    { p: "#c9558a", P: "#f29fc0", y: "#f2cf5a", Y: "#fff2a8" });
+  function padSprite(r, notch) {
+    const s = Math.ceil(r) * 2 + 3, c = document.createElement("canvas"); c.width = c.height = s;
+    const g = c.getContext("2d"), m = (s - 1) / 2;
+    for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+      const dx = x - m, dy = y - m, d = Math.hypot(dx, dy);
+      if (d > r) continue;
+      const ang = Math.atan2(dy, dx);
+      const rel = Math.atan2(Math.sin(ang - notch), Math.cos(ang - notch));
+      if (Math.abs(rel) < 0.3 && d > 1.2) continue;                      // the slit in the pad
+      const rim = d > r - 1.2, vein = Math.abs(Math.sin((ang - notch) * 4)) < 0.14 && d < r - 1.5 && d > 1.5;
+      const hi = (-dx * 0.6 - dy * 0.8) > r * 0.4 && !rim;
+      g.fillStyle = rim ? "#245f39" : vein ? "#4b9c5e" : hi ? "#3f8d52" : "#307a44";
+      g.fillRect(x, y, 1, 1);
+    }
+    return c;
+  }
+  const KOI_SKINS = [
+    { b: "#f2ede0", p: [[1, "#d8452c"], [2, "#d8452c"], [5, "#d8452c"]], f: "#f7f3ea" },                    // kohaku
+    { b: "#f08a2a", p: [[3, "#c9641a"], [4, "#c9641a"]], f: "#f6b067" },                                     // orange
+    { b: "#22282c", p: [[0, "#f2ede0"], [2, "#d8452c"], [4, "#f2ede0"], [6, "#d8452c"]], f: "#5d6c72" },     // showa
+    { b: "#e8c454", p: [[1, "#f6e08c"], [3, "#f6e08c"]], f: "#f3dc8e" },                                     // ogon
+    { b: "#f2ede0", p: [[0, "#d8452c"], [3, "#22282c"], [5, "#22282c"]], f: "#f7f3ea" },                     // tancho
+    { b: "#7f9bb0", p: [[2, "#d8702a"], [3, "#d8702a"]], f: "#b6c8d4" },                                     // asagi
+  ];
+  const RAD = [3.1, 3.7, 3.9, 3.7, 3.3, 2.8, 2.3, 1.8, 1.4, 1.1];
+  const centerish = (x, y) => Math.abs(x / PW - 0.5) < 0.24 && y / PH > 0.08;
+
+  function layoutPond() {
+    PXS = innerWidth >= 1500 ? 4 : 3;
+    PW = Math.ceil(innerWidth / PXS); PH = Math.ceil(innerHeight / PXS);
+    pondFor = innerWidth + "x" + innerHeight;
+    for (const c of [pondCv, shCv, bedCv]) { c.width = PW; c.height = PH; }
+    const b = bedCv.getContext("2d");
+    const gr = b.createLinearGradient(0, 0, 0, PH);
+    gr.addColorStop(0, "#0f4650"); gr.addColorStop(0.55, "#0a323c"); gr.addColorStop(1, "#06222b");
+    b.fillStyle = gr; b.fillRect(0, 0, PW, PH);
+    const rg = b.createRadialGradient(PW * 0.5, PH * 0.55, 10, PW * 0.5, PH * 0.55, Math.max(PW, PH) * 0.7);
+    rg.addColorStop(0, "rgba(2,14,20,.5)"); rg.addColorStop(1, "rgba(2,14,20,0)");
+    b.fillStyle = rg; b.fillRect(0, 0, PW, PH);
+    for (let i = 0; i < (PW * PH) / 80; i++) { b.globalAlpha = rr(0.08, 0.24); disc(b, rr(0, PW), rr(0, PH), rr(0.6, 2.4), pk(["#3c6a63", "#5b7f6f", "#20484c", "#6f8f7a", "#14343a"])); }
+    b.globalAlpha = 1;
+    // mossy stones along the edges
+    for (let i = 0; i < 26; i++) {
+      const side = i % 4, u = Math.random();
+      const x = side === 0 ? rr(-4, 6) : side === 1 ? PW - rr(-4, 6) : u * PW, y = side === 2 ? rr(-4, 5) : side === 3 ? PH - rr(-4, 5) : u * PH;
+      const r = rr(4, 10);
+      disc(b, x + 1.5, y + 2, r, "#041a20"); disc(b, x, y, r, pk(["#46585a", "#3a4c4f", "#55686a"]));
+      disc(b, x - r * 0.3, y - r * 0.35, r * 0.45, "#6b7f80"); b.globalAlpha = 0.6; disc(b, x + r * 0.3, y + r * 0.2, r * 0.5, "#3e6b45"); b.globalAlpha = 1;
+    }
+    // lily pads (mostly round the edges so the disc in the middle stays clear)
+    pads.length = 0;
+    const want = Math.round((PW * PH) / 8000);
+    for (let tries = 0; pads.length < want && tries < 600; tries++) {
+      const x = rr(10, PW - 10), y = rr(10, PH - 10), r = rr(6, 12.5);
+      if (centerish(x, y) && Math.random() < 0.96) continue;
+      if (pads.some((p) => Math.hypot(p.x - x, p.y - y) < p.r + r + 3)) continue;
+      pads.push({ x, y, r, spr: padSprite(r, rr(0, 6.28)), lotus: Math.random() < 0.35 ? [rr(-r * 0.4, r * 0.2), rr(-r * 0.4, r * 0.2)] : null, bob: 0, ph: rr(0, 7), vx: rr(-0.25, 0.25), vy: rr(-0.2, 0.2) });
+    }
+    frogs.length = 0;
+    const fp = pads.filter((p) => p.r > 7.5).sort(() => Math.random() - 0.5).slice(0, Math.min(4, Math.max(2, Math.round(pads.length / 4))));
+    fp.forEach((p) => frogs.push({ pad: p, x: p.x, y: p.y, st: "sit", t: rr(3, 10), croak: 0, ct: rr(1, 5), tongue: null, cool: 0, jump: null, face: 1 }));
+    koi.length = 0;
+    const nK = Math.max(5, Math.min(10, Math.round((PW * PH) / 8500)));
+    for (let i = 0; i < nK; i++) koi.push({ x: rr(20, PW - 20), y: rr(20, PH - 20), a: rr(0, 6.28), sp: rr(9, 15), s: rr(1, 1.45), skin: KOI_SKINS[i % KOI_SKINS.length], trail: [], ph: rr(0, 7), wf: rr(0.15, 0.4), boost: 0, swim: rr(0, 6) });
+    glints.length = 0;
+    for (let i = 0; i < (PW * PH) / 650; i++) glints.push({ x: rr(0, PW), y: rr(0, PH), len: (rr(2, 6)) | 0, ph: rr(0, 7), sp: rr(0.6, 1.8), vx: rr(-1.5, 1.5) });
+    flies.length = 0;
+    for (let i = 0; i < 4; i++) flies.push(newFly());
+    clouds.length = 0;
+    for (let i = 0; i < 2; i++) clouds.push({ x: rr(0, PW), y: rr(PH * 0.15, PH * 0.85), rx: rr(PW * 0.18, PW * 0.3), ry: rr(PH * 0.12, PH * 0.22), v: rr(2, 4) });
+    pondRips.length = 0; food.length = 0;
+  }
+  function newFly() { const p = pads.length ? pk(pads) : { x: PW / 2, y: PH / 2 }; return { cx: p.x + rr(-20, 20), cy: p.y + rr(-20, 20), x: p.x, y: p.y, ph: rr(0, 7), dead: 0 }; }
+  function ripple(x, y, max = 14, a = 0.6) { if (pondRips.length < 60) pondRips.push({ x, y, r: 0.5, max, a, sp: 9 + max * 0.6 }); }
+  function dropFood(cx, cy) {
+    const x = cx / PXS, y = cy / PXS;
+    if (food.length >= 8) food.shift();
+    for (let i = 0; i < 3; i++) food.push({ x: x + rr(-3, 3), y: y + rr(-3, 3), life: 10 });
+    ripple(x, y, 10, 0.7);
+  }
+
+  function koiBody(k) {
+    const pts = [[k.x, k.y]], gap = 1.9 * k.s, tr = k.trail;
+    let acc = 0, j = 0;
+    for (let i = 1; i < RAD.length; i++) {
+      const need = i * gap;
+      while (j < tr.length - 1) {
+        const d = Math.hypot(tr[j + 1][0] - tr[j][0], tr[j + 1][1] - tr[j][1]);
+        if (acc + d >= need) { const f = (need - acc) / (d || 1); pts.push([tr[j][0] + (tr[j + 1][0] - tr[j][0]) * f, tr[j][1] + (tr[j + 1][1] - tr[j][1]) * f]); break; }
+        acc += d; j++;
+      }
+      if (pts.length <= i) { const p = pts[pts.length - 1]; pts.push([p[0] - Math.cos(k.a) * gap, p[1] - Math.sin(k.a) * gap]); }
+    }
+    for (let i = 1; i < pts.length; i++) {   // the swimming wiggle, growing toward the tail
+      const p = pts[i], q = pts[i - 1], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1;
+      const w = Math.sin(k.swim - i * 0.75) * 0.12 * i * k.s;
+      p[0] += (-dy / l) * w; p[1] += (dx / l) * w;
+    }
+    return pts;
+  }
+  function updKoi(k, dt, t, mx, my) {
+    let want = k.a + Math.sin(t * k.wf + k.ph) * 0.9;
+    const m = 24;
+    if (k.x < m || k.x > PW - m || k.y < m || k.y > PH - m) want = Math.atan2(PH / 2 - k.y, PW / 2 - k.x);
+    let tgt = null, best = 90;
+    for (const f of food) { const d = Math.hypot(f.x - k.x, f.y - k.y); if (d < best) { best = d; tgt = f; } }
+    if (tgt) {
+      want = Math.atan2(tgt.y - k.y, tgt.x - k.x); k.boost = Math.max(k.boost, 0.45);
+      if (best < 3) { food.splice(food.indexOf(tgt), 1); ripple(tgt.x, tgt.y, 6, 0.8); }
+    } else if (mx != null) {
+      const d = Math.hypot(mx - k.x, my - k.y);
+      if (d < 24) { want = Math.atan2(k.y - my, k.x - mx); k.boost = 1; }
+    }
+    const da = Math.atan2(Math.sin(want - k.a), Math.cos(want - k.a));
+    k.a += Math.max(-1, Math.min(1, da)) * dt * (1.5 + k.boost * 2.6);
+    k.boost = Math.max(0, k.boost - dt * 0.6);
+    const sp = k.sp * (1 + k.boost * 2.2) * (isPlaying ? 1.15 : 1);
+    k.x += Math.cos(k.a) * sp * dt; k.y += Math.sin(k.a) * sp * dt;
+    k.swim += dt * (4 + sp * 0.4);
+    const h = k.trail[0];
+    if (!h || Math.hypot(h[0] - k.x, h[1] - k.y) > 0.35) { k.trail.unshift([k.x, k.y]); if (k.trail.length > 90) k.trail.pop(); }
+  }
+  function drawKoi(k, pts) {
+    const sk = k.skin, s = k.s, n = pts.length, ex = Math.cos(k.a), ey = Math.sin(k.a);
+    const tp = pts[n - 1], tq = pts[n - 2], ta = Math.atan2(tp[1] - tq[1], tp[0] - tq[0]) + Math.sin(k.swim) * 0.35;
+    for (const sgn of [-1, 1]) for (let f = 0.2; f <= 0.65; f += 0.15) { const a = ta + sgn * f; line(pg, tp[0], tp[1], tp[0] + Math.cos(a) * 4.6 * s, tp[1] + Math.sin(a) * 4.6 * s, sk.f); }
+    const p2 = pts[2], flap = Math.sin(k.swim * 1.3) * 0.35;
+    for (const sgn of [-1, 1]) { const a = k.a + sgn * (2 + flap); disc(pg, p2[0] + Math.cos(a) * 4.1 * s, p2[1] + Math.sin(a) * 4.1 * s, 1.7 * s, sk.f); }
+    for (let i = n - 1; i >= 0; i--) disc(pg, pts[i][0], pts[i][1], RAD[i] * s, sk.b);
+    for (const [i, c] of sk.p) if (pts[i]) disc(pg, pts[i][0], pts[i][1], RAD[i] * s * 0.7, c);
+    pg.fillStyle = "#0b1215";
+    for (const sgn of [-1, 1]) pg.fillRect(Math.round(pts[0][0] + ex * 1.5 * s - ey * sgn * 1.9 * s), Math.round(pts[0][1] + ey * 1.5 * s + ex * sgn * 1.9 * s), 1, 1);
+  }
+
+  function drawPond(t, dt) {
+    if (pondFor !== innerWidth + "x" + innerHeight) layoutPond();
+    const mx = mouse.active ? mouse.x / PXS : null, my = mouse.active ? mouse.y / PXS : null;
+    pg.drawImage(bedCv, 0, 0);
+    sg.clearRect(0, 0, PW, PH);
+    // --- update everything
+    for (const k of koi) updKoi(k, dt, t, mx, my);
+    for (const p of pads) {
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x < 6 || p.x > PW - 6) p.vx *= -1;
+      if (p.y < 6 || p.y > PH - 6) p.vy *= -1;
+      p.bob = Math.max(0, p.bob - dt * 3);
+    }
+    for (const f of food) f.life -= dt;
+    for (let i = food.length - 1; i >= 0; i--) if (food[i].life <= 0) food.splice(i, 1);
+    const rain = isPlaying ? 1.4 : 0.35;
+    if (Math.random() < dt * rain) ripple(rr(0, PW), rr(0, PH), rr(6, 14), 0.45);
+    if (mx != null && (mouse.rx == null || Math.hypot(mx - mouse.rx, my - mouse.ry) > 16)) { mouse.rx = mx; mouse.ry = my; ripple(mx, my, 7, 0.35); }
+    for (let i = pondRips.length - 1; i >= 0; i--) { const r = pondRips[i]; r.r += r.sp * dt; if (r.r > r.max) pondRips.splice(i, 1); }
+    for (const c of clouds) { c.x += c.v * dt; if (c.x - c.rx > PW) { c.x = -c.rx; c.y = rr(PH * 0.15, PH * 0.85); } }
+    // flies buzz around a spot, frogs eat them
+    for (const f of flies) {
+      if (f.dead > 0) { f.dead -= dt; if (f.dead <= 0) Object.assign(f, newFly(), { dead: 0 }); continue; }
+      f.ph += dt;
+      f.x = f.cx + Math.sin(f.ph * 1.7) * 9 + Math.sin(f.ph * 5.3) * 2; f.y = f.cy + Math.cos(f.ph * 1.3) * 6 + Math.sin(f.ph * 7.1) * 1.5;
+      if (Math.random() < dt * 0.15) { f.cx = Math.max(10, Math.min(PW - 10, f.cx + rr(-30, 30))); f.cy = Math.max(10, Math.min(PH - 10, f.cy + rr(-30, 30))); }
+    }
+    for (const fr of frogs) {
+      fr.cool = Math.max(0, fr.cool - dt);
+      if (fr.st === "sit") {
+        fr.x = fr.pad.x; fr.y = fr.pad.y;
+        fr.ct -= dt; if (fr.ct < 0) { fr.croak = 0.7; fr.ct = rr(3, 8); ripple(fr.x, fr.y + 3, 6, 0.4); }
+        fr.croak = Math.max(0, fr.croak - dt);
+        if (!fr.tongue && !fr.cool) {
+          const fly = flies.find((f) => !f.dead && Math.hypot(f.x - fr.x, f.y - fr.y) < 24);
+          if (fly) { fr.tongue = { tx: fly.x, ty: fly.y, k: 0, fly }; fr.cool = 2.5; }
+          else if (mx != null && Math.hypot(mx - fr.x, my - fr.y) < 26) { fr.tongue = { tx: mx, ty: my, k: 0 }; fr.cool = 3; }
+        }
+        if (fr.tongue) {
+          fr.tongue.k += dt / 0.32;
+          if (fr.tongue.fly && fr.tongue.k >= 0.5 && !fr.tongue.fly.dead) { fr.tongue.fly.dead = rr(4, 8); }
+          if (fr.tongue.k >= 1) fr.tongue = null;
+        }
+        fr.t -= dt;
+        if (fr.t < 0 && !fr.tongue) {
+          const opts = pads.filter((p) => p !== fr.pad && p.r > 6.5 && !frogs.some((o) => o.pad === p || (o.jump && o.jump.to === p)) && Math.hypot(p.x - fr.x, p.y - fr.y) < 80);
+          fr.t = rr(6, 14);
+          if (opts.length) { const to = pk(opts); fr.jump = { from: fr.pad, to, k: 0, fx: fr.x, fy: fr.y }; fr.st = "jump"; fr.face = to.x >= fr.x ? 1 : -1; ripple(fr.x, fr.y, 8, 0.5); }
+        }
+      } else {
+        const j = fr.jump; j.k += dt / 0.75;
+        const k = Math.min(1, j.k), e = k * k * (3 - 2 * k);
+        fr.x = j.fx + (j.to.x - j.fx) * e; fr.y = j.fy + (j.to.y - j.fy) * e;
+        fr.h = Math.sin(k * Math.PI) * 16;
+        if (j.k >= 1) { fr.pad = j.to; fr.st = "sit"; fr.jump = null; fr.h = 0; j.to.bob = 1; ripple(fr.x, fr.y, 16, 0.7); ripple(fr.x, fr.y, 9, 0.5); }
+      }
+    }
+    // --- shadows on the pond bed (koi + pads + jumping frogs), one pass so they don't stack
+    const bodies = koi.map((k) => koiBody(k));
+    koi.forEach((k, ki) => { const pts = bodies[ki]; for (let i = pts.length - 1; i >= 0; i--) disc(sg, pts[i][0] + 3, pts[i][1] + 4, RAD[i] * k.s, "#000"); });
+    for (const p of pads) disc(sg, p.x + 2.5, p.y + 4, p.r, "#000");
+    for (const fr of frogs) if (fr.st === "jump") disc(sg, fr.x + 2, fr.y + 4, 3.5, "#000");
+    pg.globalAlpha = 0.3; pg.drawImage(shCv, 0, 0); pg.globalAlpha = 1;
+    // --- koi under the surface
+    koi.forEach((k, ki) => drawKoi(k, bodies[ki]));
+    // --- cloud shadows + light glinting on the surface
+    for (const c of clouds) {
+      const g = pg.createRadialGradient(c.x, c.y, 2, c.x, c.y, c.rx);
+      g.addColorStop(0, "rgba(0,10,14,.16)"); g.addColorStop(1, "rgba(0,10,14,0)");
+      pg.save(); pg.translate(c.x, c.y); pg.scale(1, c.ry / c.rx); pg.translate(-c.x, -c.y);
+      pg.fillStyle = g; pg.fillRect(c.x - c.rx, c.y - c.rx, c.rx * 2, c.rx * 2); pg.restore();
+    }
+    for (const g of glints) {
+      g.x += g.vx * dt; if (g.x < -6) g.x = PW; else if (g.x > PW) g.x = -6;
+      const a = Math.max(0, Math.sin(t * g.sp + g.ph)) ** 4 * (isPlaying ? 0.55 : 0.4);
+      if (a < 0.02) continue;
+      pg.fillStyle = `rgba(205,238,233,${a.toFixed(3)})`; pg.fillRect(Math.round(g.x), Math.round(g.y), g.len, 1);
+    }
+    for (const f of food) { pg.fillStyle = f.life > 2 ? "#c79a5a" : `rgba(199,154,90,${(f.life / 2).toFixed(2)})`; pg.fillRect(Math.round(f.x), Math.round(f.y), 2, 1); }
+    for (const r of pondRips) {
+      const a = r.a * (1 - r.r / r.max);
+      pRing(pg, r.x, r.y, r.r, `rgba(200,240,235,${a.toFixed(3)})`);
+      if (r.r > 3) pRing(pg, r.x, r.y, r.r * 0.55, `rgba(200,240,235,${(a * 0.5).toFixed(3)})`);
+    }
+    // --- lily pads, lotus, frogs, flies on top
+    const pulse = isPlaying ? Math.max(0, Math.sin(t * 8.4)) : 0;
+    for (const p of pads) {
+      const bob = Math.round(p.bob * 1.5);
+      pg.drawImage(p.spr, Math.round(p.x - p.spr.width / 2), Math.round(p.y - p.spr.height / 2) + bob);
+      if (p.lotus) pg.drawImage(LOTUS, Math.round(p.x + p.lotus[0] - 4), Math.round(p.y + p.lotus[1] - 4 - (pulse > 0.9 ? 1 : 0)) + bob);
+    }
+    for (const fr of frogs) {
+      if (fr.st === "jump") {
+        const sc = 1 + (fr.h / 16) * 0.35, w = FROG_J.width * sc, h = FROG_J.height * sc;
+        pg.drawImage(FROG_J, Math.round(fr.x - w / 2), Math.round(fr.y - h / 2 - fr.h), Math.round(w), Math.round(h));
+      } else {
+        const bob = Math.round(fr.pad.bob * 1.5);
+        pg.drawImage(FROG, Math.round(fr.x - 5), Math.round(fr.y - 5) + bob);
+        if (fr.croak > 0) disc(pg, fr.x, fr.y + 1.5 + bob, 1.6 + Math.sin(fr.croak * 18) * 0.8 + 0.8, "#e8f6b0");
+        if (fr.tongue) {
+          const k = fr.tongue.k < 0.5 ? fr.tongue.k * 2 : (1 - fr.tongue.k) * 2;
+          const sx = fr.x, sy = fr.y - 0 + bob, tx = sx + (fr.tongue.tx - sx) * k, ty = sy + (fr.tongue.ty - sy) * k;
+          line(pg, sx, sy, tx, ty, "#e2607e"); disc(pg, tx, ty, 1, "#f08aa0");
+        }
+      }
+    }
+    for (const f of flies) {
+      if (f.dead > 0) continue;
+      pg.fillStyle = "#151a17"; pg.fillRect(Math.round(f.x), Math.round(f.y), 1, 1);
+      if (((t * 30) | 0) % 2) { pg.fillStyle = "rgba(225,235,238,.8)"; pg.fillRect(Math.round(f.x) - 1, Math.round(f.y) - 1, 1, 1); pg.fillRect(Math.round(f.x) + 1, Math.round(f.y) - 1, 1, 1); }
+    }
+    mg.imageSmoothingEnabled = false;
+    mg.drawImage(pondCv, 0, 0, PW * PXS, PH * PXS);
+  }
+
+  const GLYPH = ["♪", "♫", "♬", "♩", "♪", "♫"];
+  const notes = [], pops = [], cracks = [];
+  function spawnNote(W, H, anywhere) {
+    const gold = Math.random() < 0.12, r0 = (Math.random() - 0.5) * 0.5;
+    notes.push({ x: Math.random() * W, y: anywhere ? Math.random() * H : H + 30, vy: -(18 + Math.random() * 30), vx: 0, sw: Math.random() * 6.28, swA: 10 + Math.random() * 26, sk: 1,
+      s: 16 + Math.random() * 22, g: GLYPH[(Math.random() * GLYPH.length) | 0], r: r0, r0, spin: 0, sq: 0, gold, a: 0, st: "float" });
+  }
+  function sizeMus() { musCv.width = innerWidth; musCv.height = innerHeight; }
+  let notesInit = false, hoverNote = null, grab = null;
+  const BREAK = 1150;   // px/s into a wall and the note smashes
+  function noteBurst(x, y, n, cols, sp = 260, up = 120) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * sp; pops.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, life: 0, max: 0.5 + Math.random() * 0.6, s: Math.random() < 0.5 ? 3 : 6, c: cols[i % cols.length] }); }
+  }
+  function shatter(n, nx, ny, speed) {
+    const cols = n.gold ? ["#ffd84d", "#fff", "#ffe680", "#ffb000"] : ["#fff", "#cfe9ff", "#4da3ff", "#ffd84d"];
+    for (let i = 0; i < 46; i++) {   // shards fly back off the wall
+      const a = Math.atan2(ny, nx) + (Math.random() - 0.5) * 2.4, v = 120 + Math.random() * Math.min(900, speed * 0.45);
+      pops.push({ x: n.x, y: n.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0, max: 0.6 + Math.random() * 0.7, s: [3, 3, 6, 9][i % 4], c: cols[i % cols.length] });
+    }
+    // a crack on the edge of the screen where it hit
+    const pts = [[n.x - nx * n.s * 0.45, n.y - ny * n.s * 0.45]];
+    for (let b = 0; b < 3; b++) {
+      let x = pts[0][0], y = pts[0][1], a = Math.atan2(ny, nx) + (b - 1) * 0.7;
+      const seg = [[x, y]];
+      for (let k = 0; k < 5; k++) { a += (Math.random() - 0.5) * 0.9; x += Math.cos(a) * (8 + Math.random() * 12); y += Math.sin(a) * (8 + Math.random() * 12); seg.push([x, y]); }
+      cracks.push({ seg, life: 1.4 });
+    }
+  }
+  function catchNote(n) {
+    notes.splice(notes.indexOf(n), 1);
+    noteBurst(n.x2, n.y, 26, n.gold ? ["#ffd84d", "#fff", "#ffe680"] : ["#fff", "#4da3ff", "#ffd84d"]);
+    caught += n.gold ? 5 : 1;
+    jbCount.textContent = caught; jbChip.hidden = false; jbChip.classList.remove("pop"); void jbChip.offsetWidth; jbChip.classList.add("pop");
+    openJukebox();
+  }
   function drawMusic(now, dt) {
     if (musCv.width !== innerWidth || musCv.height !== innerHeight) sizeMus();
     const W = musCv.width, H = musCv.height, t = now / 1000;
-    mg.fillStyle = "#000"; mg.fillRect(0, 0, W, H);
-    if (!mBoxPat) {
-      const c = document.createElement("canvas"); c.width = c.height = MCELL;
-      const b = c.getContext("2d"); b.strokeStyle = "rgba(120,160,255,.09)"; b.strokeRect(4.5, 4.5, MBOX - 1, MBOX - 1);
-      mBoxPat = mg.createPattern(c, "repeat");
-    }
-    mg.fillStyle = mBoxPat; mg.fillRect(0, 0, W, H);
-    const cols = Math.ceil(W / MCELL), rows = Math.ceil(H / MCELL), beat = isPlaying ? 0.5 + 0.5 * Math.sin(t * 8.4) : 0;
-    for (const b of mLit) {
-      const a = Math.max(0, Math.sin(t * b.sp + b.p)) ** 3 * (0.16 + beat * 0.08);
-      if (a < 0.005) continue;
-      mg.fillStyle = b.y ? `rgba(255,216,77,${a.toFixed(3)})` : `rgba(77,163,255,${a.toFixed(3)})`;
-      mg.fillRect(((b.cx * cols) | 0) * MCELL + 5, ((b.cy * rows) | 0) * MCELL + 5, MBOX - 2, MBOX - 2);
-    }
-    if (mouse.active) {
-      const c0 = Math.floor(mouse.x / MCELL), r0 = Math.floor(mouse.y / MCELL);
-      for (let r = r0 - 5; r <= r0 + 5; r++) for (let c = c0 - 5; c <= c0 + 5; c++) {
-        const d = Math.hypot(c * MCELL + MCELL / 2 - mouse.x, r * MCELL + MCELL / 2 - mouse.y);
-        if (d > 130) continue;
-        mg.strokeStyle = `rgba(255,255,255,${((1 - d / 130) ** 2 * 0.5).toFixed(3)})`;
-        mg.strokeRect(c * MCELL + 4.5, r * MCELL + 4.5, MBOX - 1, MBOX - 1);
-      }
-    }
-    // pixel equalizer along the bottom, bouncing when music plays
-    const bars = Math.ceil(W / MCELL);
-    for (let i = 0; i < bars; i++) {
-      const lv = isPlaying ? Math.max(0, Math.sin(t * (2 + hash(i, 81) * 5) + i * 0.7) * 0.5 + 0.5) * (2 + hash(i, 82) * 5) : 0.6;
-      const n = Math.max(1, Math.round(lv));
-      for (let k = 0; k < n; k++) {
-        const top = k === n - 1;
-        mg.fillStyle = top ? "rgba(255,255,255,.55)" : k > 3 ? "rgba(255,216,77,.28)" : "rgba(77,163,255,.22)";
-        mg.fillRect(i * MCELL + 5, H - (k + 1) * MCELL + 5, MBOX - 2, MBOX - 2);
-      }
-    }
-    // notes drift up and sway
+    drawPond(t, dt);
+    const beat = isPlaying ? 0.5 + 0.5 * Math.sin(t * 8.4) : 0;
     if (!notesInit) { notesInit = true; for (let i = 0; i < 22; i++) spawnNote(W, H, true); }
     if (notes.length < 26 && Math.random() < dt * 2.2) spawnNote(W, H, false);
     hoverNote = null;
     mg.textAlign = "center"; mg.textBaseline = "middle";
     for (let i = notes.length - 1; i >= 0; i--) {
       const n = notes[i];
-      n.y += n.vy * dt * (isPlaying ? 1.35 : 1); n.a = Math.min(1, n.a + dt * 1.5);
-      const x = n.x + Math.sin(t * 0.9 + n.sw) * n.swA;
-      if (n.y < -40) { notes.splice(i, 1); continue; }
-      const near = mouse.active && Math.hypot(mouse.x - x, mouse.y - n.y) < n.s * 0.9;
+      n.a = Math.min(1, n.a + dt * 1.5); n.sq = Math.max(0, n.sq - dt * 3);
+      if (n.st === "fly") {
+        const f = Math.exp(-1.1 * dt);
+        n.x += n.vx * dt; n.y += n.vy * dt; n.vx *= f; n.vy = n.vy * f - 10 * dt;
+        n.r += n.spin * dt; n.spin *= Math.exp(-1.4 * dt);
+        const R = n.s * 0.45;
+        let hit = null;
+        if (n.x < R) { hit = [Math.abs(n.vx), 1, 0]; n.x = R; n.vx = Math.abs(n.vx) * 0.55; }
+        else if (n.x > W - R) { hit = [Math.abs(n.vx), -1, 0]; n.x = W - R; n.vx = -Math.abs(n.vx) * 0.55; }
+        if (n.y < R) { const s = Math.abs(n.vy); if (!hit || s > hit[0]) hit = [s, 0, 1]; n.y = R; n.vy = Math.abs(n.vy) * 0.55; }
+        else if (n.y > H - R) { const s = Math.abs(n.vy); if (!hit || s > hit[0]) hit = [s, 0, -1]; n.y = H - R; n.vy = -Math.abs(n.vy) * 0.55; }
+        if (hit && hit[0] > BREAK) { shatter(n, hit[1], hit[2], hit[0]); notes.splice(i, 1); continue; }
+        if (hit && hit[0] > 220) { n.sq = Math.min(0.45, hit[0] / 2400); n.spin += (Math.random() - 0.5) * 10; noteBurst(n.x - hit[1] * R, n.y - hit[2] * R, 5, ["#fff", "#cfe9ff"], 90, 20); }
+        if (Math.hypot(n.vx, n.vy) < 40) { n.st = "float"; n.vy = -(18 + Math.random() * 30); n.vx = 0; }
+      } else if (n.st === "float") {
+        n.y += n.vy * dt * (isPlaying ? 1.35 : 1);
+        n.sk = Math.min(1, n.sk + dt * 0.35);
+        n.r += (n.r0 - n.r) * Math.min(1, dt * 1.5);
+        if (n.y < -40) { notes.splice(i, 1); continue; }
+      }
+      const x = n.x + (n.st === "float" ? Math.sin(t * 0.9 + n.sw) * n.swA * n.sk : 0);
+      n.x2 = x;
+      const isHeld = grab && grab.n === n;
+      const near = !grab && mouse.active && Math.hypot(mouse.x - x, mouse.y - n.y) < n.s * 0.9;
       if (near) hoverNote = n;
-      const pulse = 1 + beat * 0.08 + (near ? 0.25 : 0);
-      mg.save(); mg.translate(x, n.y); mg.rotate(n.r + Math.sin(t * 2 + n.sw) * 0.12); mg.scale(pulse, pulse);
-      mg.globalAlpha = n.a * (near ? 1 : 0.85);
-      mg.shadowColor = n.gold ? "#ffd84d" : "#ffffff"; mg.shadowBlur = near ? 26 : 14;
+      const pulse = (1 + beat * 0.08 + (near ? 0.25 : 0)) * (isHeld ? 1.3 : 1);
+      mg.save(); mg.translate(x, n.y); mg.rotate(n.r + (n.st === "float" ? Math.sin(t * 2 + n.sw) * 0.12 : 0));
+      mg.scale(pulse * (1 + n.sq), pulse * (1 - n.sq));
+      mg.globalAlpha = n.a * (near || isHeld ? 1 : 0.88);
+      mg.shadowColor = n.gold ? "#ffd84d" : "#ffffff"; mg.shadowBlur = near || isHeld ? 28 : 14;
       mg.fillStyle = n.gold ? "#ffe680" : "#ffffff";
       mg.font = `700 ${n.s}px "JetBrains Mono", "Segoe UI Symbol", sans-serif`;
       mg.fillText(n.g, 0, 0);
       mg.restore();
-      n.x2 = x;
     }
     mg.globalAlpha = 1; mg.shadowBlur = 0;
-    // pixel bursts from caught notes
     for (let i = pops.length - 1; i >= 0; i--) {
       const p = pops[i]; p.life += dt;
       if (p.life > p.max) { pops.splice(i, 1); continue; }
@@ -3942,24 +4476,60 @@ const PORTFOLIO = {
       mg.fillStyle = p.c; mg.globalAlpha = 1 - p.life / p.max;
       mg.fillRect(Math.round(p.x / 3) * 3, Math.round(p.y / 3) * 3, p.s, p.s);
     }
+    for (let i = cracks.length - 1; i >= 0; i--) {
+      const c = cracks[i]; c.life -= dt;
+      if (c.life <= 0) { cracks.splice(i, 1); continue; }
+      mg.globalAlpha = Math.min(1, c.life) * 0.85; mg.fillStyle = "#e8f7ff";
+      for (let k = 1; k < c.seg.length; k++) {
+        const [x0, y0] = c.seg[k - 1], [x1, y1] = c.seg[k], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
+        for (let s = 0; s <= n; s++) mg.fillRect(Math.round((x0 + ((x1 - x0) * s) / n) / 3) * 3, Math.round((y0 + ((y1 - y0) * s) / n) / 3) * 3, 3, 3);
+      }
+    }
     mg.globalAlpha = 1;
-    mouse.noteHover = !!hoverNote;
+    mouse.noteHover = !!hoverNote || !!grab;
   }
-  function updateMusic(now, dt) { drawMusic(now, dt); updateOrbit(dt); mtProg.style.transform = plProg.style.transform; }
 
-  /* ---------- the mini game: catch notes, unlock the jukebox ---------- */
+  /* ---------- notes: tap one to catch it (unlocks the jukebox), or hold it, drag, and fling it ---------- */
   let caught = 0;
   const jbChip = document.getElementById("jbChip"), jbCount = document.getElementById("jbCount");
   addEventListener("pointerdown", (e) => {
-    if (currentPage !== "music" || !hoverNote || e.target.closest("button, a, input, .pls-side, #jbox, #player")) return;
-    const n = hoverNote; notes.splice(notes.indexOf(n), 1);
-    const cols = n.gold ? ["#ffd84d", "#fff", "#ffe680"] : ["#fff", "#4da3ff", "#ffd84d"];
-    for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, v = 80 + Math.random() * 260; pops.push({ x: n.x2, y: n.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 0, max: 0.6 + Math.random() * 0.5, s: Math.random() < 0.5 ? 3 : 6, c: cols[i % 3] }); }
-    caught += n.gold ? 5 : 1;
-    jbCount.textContent = caught; jbChip.hidden = false; jbChip.classList.remove("pop"); void jbChip.offsetWidth; jbChip.classList.add("pop");
-    openJukebox();
+    if (currentPage !== "music" || e.button > 0 || e.target.closest("button, a, input, select, label, .pls-side, #jbox, #player, .mt-o, .mt-disc, .mt-gsec, .mt-ctrl, .mt-seek, .mt-vol")) return;
+    if (hoverNote) {
+      const n = hoverNote, now = performance.now();
+      n.x = n.x2; n.sk = 0; n.st = "held"; n.vx = n.vy = 0;
+      grab = { n, ox: e.clientX - n.x, oy: e.clientY - n.y, sx: e.clientX, sy: e.clientY, t0: now, moved: 0, smp: [[now, e.clientX, e.clientY]] };
+      e.preventDefault();
+      return;
+    }
+    dropFood(e.clientX, e.clientY);   // tap the water: koi food, and the koi come for it
   });
+  addEventListener("pointermove", (e) => {
+    if (!grab) return;
+    const n = grab.n, now = performance.now();
+    const nx = e.clientX - grab.ox, ny = e.clientY - grab.oy;
+    n.spin = 0; n.r = n.r0 + Math.max(-0.6, Math.min(0.6, (nx - n.x) * 0.03));
+    n.x = nx; n.y = ny;
+    grab.moved = Math.max(grab.moved, Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy));
+    grab.smp.push([now, e.clientX, e.clientY]);
+    while (grab.smp.length > 2 && now - grab.smp[0][0] > 90) grab.smp.shift();
+  });
+  const releaseNote = () => {
+    if (!grab) return;
+    const g = grab, n = g.n, now = performance.now(); grab = null;
+    if (!notes.includes(n)) return;
+    if (g.moved < 6 && now - g.t0 < 350) { catchNote(n); return; }
+    const a = g.smp[0], b = g.smp[g.smp.length - 1], span = Math.max(16, b[0] - a[0]) / 1000;
+    let vx = 0, vy = 0;
+    if (now - b[0] < 80) { vx = (b[1] - a[1]) / span; vy = (b[2] - a[2]) / span; }
+    const sp = Math.hypot(vx, vy), MAX = 4200;
+    if (sp > MAX) { vx *= MAX / sp; vy *= MAX / sp; }
+    n.vx = vx; n.vy = vy; n.spin = vx * 0.005; n.st = "fly";
+  };
+  addEventListener("pointerup", releaseNote);
+  addEventListener("pointercancel", releaseNote);
+  addEventListener("blur", releaseNote);
   jbChip.addEventListener("click", () => openJukebox());
+  function updateMusic(now, dt) { drawMusic(now, dt); updateOrbit(dt); }
 
   const jbox = document.getElementById("jbox"), jbQ = document.getElementById("jbQ"), jbRes = document.getElementById("jbRes");
   const jbNow = document.getElementById("jbNow"), jbProg = document.getElementById("jbProg");
