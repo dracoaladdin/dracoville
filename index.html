@@ -623,6 +623,33 @@
   #player.audio-mode .pl-prog { display: block; }
   #player.audio-mode .pl-embed, #player.audio-mode .pl-hint { display: none; }
   .pl-list li.nofile { opacity: .35; }
+
+  /* ---- game cards: float, 3D tilt, rip to reveal the vanity ---- */
+  .gcard { animation: gfloat var(--fd, 8s) ease-in-out infinite; animation-delay: var(--fdl, 0s); }
+  @keyframes gfloat {
+    0%, 100% { translate: 0 0; rotate: 0deg; }
+    30% { translate: 5px -12px; rotate: .7deg; }
+    65% { translate: -6px -5px; rotate: -.6deg; }
+  }
+  .gcard:hover { animation-play-state: paused; }
+  .g-thumb { cursor: pointer; }
+  .g-skin { position: absolute; inset: 0; z-index: 1; }
+  .g-skin img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.2,.8,.2,1); }
+  .g-skin::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(20,20,38,0.95)); }
+  .g-thumb::after { display: none; }
+  .gcard:hover .g-skin img { transform: scale(1.07); }
+  .g-vanity { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    background: radial-gradient(ellipse at 50% 45%, rgba(88,101,242,.55), rgba(20,20,48,1) 70%); color: #fff; text-align: center; }
+  .g-vanity b { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-size: clamp(12px, 1.2vw, 16px); letter-spacing: -.01em; max-width: 92%; overflow-wrap: anywhere; transition: transform .3s cubic-bezier(.3,1.8,.4,1); }
+  .g-vanity b svg { width: 22px; height: 22px; }
+  .g-vanity small { font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #c7ccff; }
+  .g-vanity:hover b { transform: scale(1.08); }
+  .g-tear { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  .g-tear path { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .g-tear .paper { stroke: #f3ead6; stroke-width: 3; }
+  .g-tear .fiber { stroke: rgba(255,255,255,.75); stroke-width: 1; stroke-dasharray: 2 3; }
+  .g-shine, .ribbon { z-index: 3; }
+  .gcard.ripped .g-thumb { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1948,9 +1975,10 @@ const PORTFOLIO = {
   CONTRIBS.forEach((g, i) => {
     const el = document.createElement("div");
     el.className = "gcard reveal tilt";
-    el.dataset.tilt = "6";
+    el.dataset.tilt = "16";
+    el.style.setProperty("--fd", (7 + hash(i, 21) * 4).toFixed(1) + "s"); el.style.setProperty("--fdl", (-hash(i, 22) * 8).toFixed(1) + "s");
     el.innerHTML = `
-      <div class="g-thumb"><img src="media/contrib/${g.key}-thumb.jpg" alt="${g.name}" loading="lazy"><span class="g-shine"></span>${g.ribbon ? `<span class="ribbon">✦ ${g.ribbon}</span>` : ""}</div>
+      <div class="g-thumb"><a class="g-vanity" href="https://discord.gg/${g.invite}" target="_blank" rel="noopener" tabindex="-1"><b>${DISCORD_SVG} discord.gg/${g.invite}</b><small>tap here to join</small></a><div class="g-skin"><img src="media/contrib/${g.key}-thumb.jpg" alt="${g.name}" loading="lazy"></div><svg class="g-tear" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="paper"/><path class="fiber"/></svg><span class="g-shine"></span>${g.ribbon ? `<span class="ribbon">✦ ${g.ribbon}</span>` : ""}</div>
       <div class="g-body"><img class="g-icon" src="media/contrib/${g.key}-icon.png" alt=""><h3>${g.name}</h3></div>
       <p class="g-desc">${g.desc}</p>
       <div class="g-stats"><span>${g.members} discord members</span>${g.visits ? `<span>${g.visits}</span>` : ""}</div>
@@ -1961,6 +1989,65 @@ const PORTFOLIO = {
     el.style.transitionDelay = (i % 3) * 90 + "ms";
     cg.appendChild(el);
   });
+
+
+  /* ---------------- rip a thumbnail open, heal it back ---------------- */
+  const RIP_GAP = 21, RIP_TAPER = 28, RIP_N = 30;
+  const rips = new Set();
+  cg.querySelectorAll(".gcard").forEach((card, ci) => {
+    const thumb = card.querySelector(".g-thumb"), skin = card.querySelector(".g-skin");
+    const [paper, fiber] = card.querySelectorAll(".g-tear path");
+    // a jagged tear line across the middle, different for every card
+    const line = [];
+    for (let k = 0; k <= RIP_N; k++) {
+      const x = (k / RIP_N) * 100;
+      line.push([x, 46 + Math.sin(k * 1.7 + ci) * 2.5 + (hash(k, ci + 40) - 0.5) * 7]);
+    }
+    const st = { card, p: 0, from: 0, to: 0, t0: 0, dur: 1, timer: 0 };
+    st.render = () => {
+      const front = st.p * (100 + RIP_TAPER);
+      const up = [], down = [];
+      for (const [x, y] of line) {
+        const k = clamp((front - x) / RIP_TAPER, 0, 1);
+        const g = RIP_GAP * k * k * (3 - 2 * k);
+        up.push([x, y - g]); down.push([x, y + g]);
+      }
+      if (st.p <= 0.001) { skin.style.clipPath = ""; paper.setAttribute("d", ""); fiber.setAttribute("d", ""); return; }
+      const pts = up.concat(down.slice().reverse()).map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",");
+      skin.style.clipPath = `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${pts})`;
+      const path = (arr) => "M" + arr.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L");
+      const edges = path(up) + path(down);
+      paper.setAttribute("d", edges); fiber.setAttribute("d", edges);
+    };
+    st.go = (to, dur) => { st.from = st.p; st.to = to; st.t0 = performance.now(); st.dur = dur; rips.add(st); card.classList.toggle("ripped", to > 0); ripLoop(); };
+    thumb.addEventListener("click", (e) => {
+      if (e.target.closest(".g-vanity") && st.p > 0.6) return; // let the vanity link open the Discord
+      e.preventDefault();
+      clearTimeout(st.timer);
+      if (st.to > 0) st.go(0, 600); // tap again to repair it
+      else st.go(1, 650);           // rip from left to right
+    });
+    card.addEventListener("pointerenter", () => clearTimeout(st.timer));
+    card.addEventListener("pointerleave", () => {
+      clearTimeout(st.timer);
+      if (st.to > 0) st.timer = setTimeout(() => st.go(0, 1600), 3000); // heal slowly after ~3s
+    });
+  });
+  let ripRunning = false;
+  function ripLoop() {
+    if (ripRunning) return; ripRunning = true;
+    const step = (now) => {
+      for (const st of rips) {
+        const k = Math.min(1, (now - st.t0) / st.dur);
+        const e = st.to > st.from ? 1 - Math.pow(1 - k, 3) : k * k * (3 - 2 * k);
+        st.p = st.from + (st.to - st.from) * e;
+        st.render();
+        if (k >= 1) rips.delete(st);
+      }
+      if (rips.size) requestAnimationFrame(step); else ripRunning = false;
+    };
+    requestAnimationFrame(step);
+  }
 
   const TIERS = [
     { name: "Full Moveset", detail: "Walk, Run, Jump, Climb, Dash, etc.", usd: "$15 – $20", per: "each movement anim", rbx: "4.5k R$", note: "Advanced is 1.5× the original price. Extra add-ons are negotiated." },
