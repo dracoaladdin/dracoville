@@ -468,6 +468,161 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+
+  /* ================= tabs / page transitions ================= */
+  .page[hidden] { display: none !important; }
+  .nav-links a.on { color: var(--text); background: rgba(203,166,247,0.14); }
+  ::view-transition-old(root) { animation: vtOut .6s cubic-bezier(.6,0,.2,1) both; }
+  ::view-transition-new(root) { animation: vtIn .8s cubic-bezier(.65,0,.15,1) both; }
+  @keyframes vtOut { to { opacity: 0; transform: scale(.94); } }
+  @keyframes vtIn { from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 50%)); } to { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 50%)); } }
+  .page.entering { animation: pageIn .7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(30px); } }
+  .page-title { font-family: var(--display); font-weight: 900; font-size: clamp(56px, 12vw, 170px); line-height: .9; letter-spacing: -0.04em; margin: 16px 0 20px; }
+  .tilt-text .lt { display: inline-block; will-change: transform; transform-origin: 50% 80%; }
+
+  /* ================= CONTRIBUTIONS: moonlit night ================= */
+  .night { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+    background: linear-gradient(180deg, rgba(14,14,34,0.55), rgba(13,13,23,0) 60%); }
+  .moon-wrap { position: absolute; z-index: 1; right: 8vw; top: 11vh; width: clamp(120px, 15vw, 210px); aspect-ratio: 1; will-change: transform; }
+  .moon { position: relative; width: 100%; height: 100%; transform: rotate(-18deg); filter: drop-shadow(0 0 30px rgba(249,226,175,.55)); }
+  .moon-halo { position: absolute; inset: -80%; border-radius: 50%; background: radial-gradient(circle, rgba(249,226,175,0.22), rgba(203,166,247,0.08) 35%, transparent 65%); animation: breathe 6s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .55; transform: scale(.92); } }
+  .beam { position: absolute; right: 12vw; top: 22vh; width: 52vw; height: 100vh; filter: blur(22px);
+    background: linear-gradient(180deg, rgba(249,226,175,0.20), rgba(249,226,175,0.05) 50%, transparent 85%);
+    clip-path: polygon(84% 0, 100% 0, 70% 100%, 0 100%); animation: beam 7s ease-in-out infinite; }
+  @keyframes beam { 50% { opacity: .5; } }
+  .clouds { position: absolute; inset: 0; }
+  .cloud { position: absolute; fill: url(#cloudFill); fill: #2a2a48; will-change: transform; }
+  .clouds.back .cloud { fill: #1d1d36; opacity: .8; }
+  .clouds.front .cloud { fill: #2b2b4c; opacity: .9; }
+  .clouds.front { z-index: 2; }
+  .cloud path { stroke: rgba(249,226,175,0.18); stroke-width: 2; }
+  .c1 { width: 520px; top: 34vh; left: -10vw; animation: drift 90s linear infinite; }
+  .c2 { width: 420px; top: 30vh; left: 40vw; animation: drift 120s linear infinite -40s; }
+  .c3 { width: 360px; top: 52vh; left: 60vw; animation: drift 70s linear infinite -10s; }
+  .c4 { width: 600px; bottom: -40px; left: -12vw; animation: drift 80s linear infinite -30s; }
+  .c5 { width: 460px; bottom: 6vh; left: 55vw; animation: drift 100s linear infinite -60s; }
+  @keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(110vw); } }
+  .twinkles i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fffbea; box-shadow: 0 0 6px #fffbea; animation: tw 3s ease-in-out infinite; }
+  .twinkles i.big { width: 4px; height: 4px; }
+  .twinkles i.big::before, .twinkles i.big::after { content: ""; position: absolute; left: 50%; top: 50%; background: #fffbea; transform: translate(-50%, -50%); }
+  .twinkles i.big::before { width: 1px; height: 16px; } .twinkles i.big::after { width: 16px; height: 1px; }
+  @keyframes tw { 50% { opacity: .15; transform: scale(.6); } }
+  .shooting { position: absolute; width: 140px; height: 2px; background: linear-gradient(90deg, transparent, #fffbea); border-radius: 2px; transform-origin: right; animation: shoot 1.2s ease-out forwards; }
+  @keyframes shoot { from { transform: translate(0,0) rotate(-20deg) scaleX(.2); opacity: 0; } 20% { opacity: 1; } to { transform: translate(-50vw, 18vw) rotate(-20deg) scaleX(1); opacity: 0; } }
+
+  .contrib-hero { padding: 170px 0 40px; position: relative; z-index: 2; }
+  .contrib-hero .page-title { font-size: clamp(40px, 8.4vw, 124px); white-space: nowrap; color: #fffbea; text-shadow: 0 0 40px rgba(249,226,175,.35); }
+  .contrib-hero .page-title .lt:nth-child(odd) { color: #f9e2af; }
+  .c-stats { display: flex; gap: clamp(24px, 6vw, 70px); margin-top: 34px; flex-wrap: wrap; }
+  .c-stats b { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(28px, 3.4vw, 42px); color: #fffbea; }
+  .c-stats span { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .contrib-list { padding: 40px 0 140px; position: relative; z-index: 2; }
+  .contrib-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .gcard { --mx: 50%; --my: 0%; position: relative; border-radius: 22px; overflow: hidden; background: rgba(20,20,38,0.88); border: 1px solid rgba(249,226,175,0.14);
+    transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .4s; will-change: transform; }
+  .gcard:hover { border-color: rgba(249,226,175,0.45); box-shadow: 0 30px 70px -30px rgba(249,226,175,.35); }
+  .gcard::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255,251,234,0.14), transparent 50%); }
+  .gcard:hover::after { opacity: 1; }
+  .g-thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0c0c18; }
+  .g-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.2,.8,.2,1); }
+  .gcard:hover .g-thumb img { transform: scale(1.07); }
+  .g-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(20,20,38,0.95)); }
+  .g-shine { position: absolute; inset: 0; z-index: 1; background: linear-gradient(115deg, transparent 35%, rgba(255,251,234,0.35) 50%, transparent 65%); transform: translateX(-120%); }
+  .gcard:hover .g-shine { transform: translateX(120%); transition: transform .9s ease; }
+  .ribbon { position: absolute; top: 14px; left: -4px; z-index: 2; padding: 6px 14px 6px 12px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    background: linear-gradient(90deg, #f9e2af, #fab387); color: #2a1d0a; font-weight: 600; clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%); box-shadow: 0 8px 20px -6px rgba(249,226,175,.6); animation: ribbon 2.6s ease-in-out infinite; }
+  @keyframes ribbon { 50% { transform: translateX(4px); } }
+  .g-body { position: relative; z-index: 2; display: flex; gap: 14px; align-items: center; padding: 0 18px; margin-top: -30px; }
+  .g-icon { width: 56px; height: 56px; border-radius: 16px; border: 3px solid rgba(20,20,38,1); box-shadow: 0 0 0 1px rgba(249,226,175,0.3); flex: none; background: #111; }
+  .g-body h3 { margin: 22px 0 0; font-family: var(--display); font-weight: 600; font-size: 17px; line-height: 1.2; color: #fffbea; }
+  .g-desc { padding: 10px 18px 0; margin: 0; color: var(--muted); font-size: 14px; min-height: 44px; }
+  .g-stats { display: flex; gap: 8px; padding: 12px 18px 0; flex-wrap: wrap; }
+  .g-stats span { font-family: var(--mono); font-size: 11px; padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(249,226,175,0.18); color: #e9dfc4; }
+  .g-links { display: flex; gap: 8px; padding: 16px 18px 18px; flex-wrap: wrap; }
+  .g-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; border: 1px solid var(--line-2); transition: background .2s, transform .3s cubic-bezier(.3,1.8,.4,1), border-color .2s; }
+  .g-btn svg { width: 16px; height: 16px; }
+  .g-btn.discord { background: rgba(88,101,242,0.18); border-color: rgba(88,101,242,0.5); }
+  .g-btn.discord:hover { background: #5865f2; transform: translateY(-2px); }
+  .g-btn.roblox:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+
+  /* ================= PRICES: the dark side ================= */
+  .abyss { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+    background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(139,0,32,0.35), transparent 70%), radial-gradient(ellipse 60% 60% at 90% 100%, rgba(88,28,135,0.35), transparent 70%), #050308; }
+  #haki { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .flash { position: absolute; inset: 0; background: radial-gradient(circle at var(--fx, 50%) 0%, rgba(243,139,168,0.35), transparent 60%); opacity: 0; }
+  .flash.on { animation: flash .5s ease-out; }
+  @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  .embers i { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: #ff5c7a; box-shadow: 0 0 8px #ff5c7a; animation: rise linear infinite; }
+  @keyframes rise { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } to { transform: translate(var(--dx), -110vh); opacity: 0; } }
+  .page.dark { color: #eae6f2; }
+  .prices-hero { position: relative; z-index: 2; padding: 170px 0 30px; }
+  .prices-hero .page-title { color: #fff; position: relative; text-shadow: 0 0 30px rgba(255,40,80,.45); }
+  .glitch .lt { animation: jitter 4s steps(1) infinite; }
+  .glitch .lt:nth-child(2) { animation-delay: -1s; } .glitch .lt:nth-child(4) { animation-delay: -2.3s; } .glitch .lt:nth-child(6) { animation-delay: -3.1s; }
+  @keyframes jitter { 0%, 92%, 100% { text-shadow: 0 0 30px rgba(255,40,80,.45); } 93% { text-shadow: -4px 0 #ff2a55, 4px 0 #7c3aed; } 95% { text-shadow: 3px 0 #ff2a55, -3px 0 #7c3aed; } 97% { text-shadow: 0 0 30px rgba(255,40,80,.45); } }
+  .prices-hero .sub b { color: #ff8fa6; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  .chip { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,80,110,0.28); background: rgba(255,40,80,0.06); }
+  .chip.hot { border-color: rgba(255,80,110,0.7); color: #ffb3c2; }
+  .terms { display: inline-flex; align-items: center; gap: 16px; margin-top: 26px; padding: 14px 20px; border-radius: 16px; border: 1px solid rgba(255,60,90,0.55);
+    background: linear-gradient(90deg, rgba(255,40,80,0.16), rgba(124,58,237,0.1)); animation: alarm 2.4s ease-in-out infinite; transition: transform .4s cubic-bezier(.3,1.8,.4,1); }
+  .terms:hover { transform: scale(1.03) rotate(-.5deg); }
+  @keyframes alarm { 50% { box-shadow: 0 0 0 6px rgba(255,40,80,0.08), 0 0 40px rgba(255,40,80,0.25); } }
+  .terms .warn { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #ff2a55; color: #fff; font-family: var(--display); font-weight: 900; }
+  .terms small { display: block; font-family: var(--mono); font-size: 11px; color: #c9a9b5; margin-top: 2px; }
+  .price-list { position: relative; z-index: 2; padding: 30px 0 150px; }
+  .tiers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .tier { position: relative; padding: 22px 24px; border-radius: 20px; overflow: hidden; isolation: isolate;
+    background: linear-gradient(160deg, rgba(30,12,22,0.95), rgba(12,8,18,0.95)); border: 1px solid rgba(255,60,90,0.16);
+    transition: transform .45s cubic-bezier(.2,.8,.2,1), border-color .3s; }
+  .tier::before { content: ""; position: absolute; inset: -60%; z-index: -2; background: conic-gradient(from 0deg, transparent 0 70%, rgba(255,40,80,0.9) 80%, rgba(124,58,237,0.9) 90%, transparent 100%); opacity: 0; transition: opacity .4s; animation: spin 3.5s linear infinite; }
+  .tier::after { content: ""; position: absolute; inset: 1px; z-index: -1; border-radius: 19px; background: linear-gradient(160deg, #1d0b16, #0b0712); }
+  .tier:hover { transform: translateY(-6px); border-color: transparent; }
+  .tier:hover::before { opacity: 1; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tier .num { font-family: var(--mono); font-size: 11px; color: #ff5c7a; letter-spacing: .2em; }
+  .tier h3 { margin: 6px 0 4px; font-family: var(--display); font-weight: 700; font-size: clamp(18px, 2vw, 22px); color: #fff; }
+  .tier .detail { margin: 0; font-size: 14px; color: #a99fb6; }
+  .tier .cost { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(255,60,90,0.25); flex-wrap: wrap; }
+  .tier .usd { font-family: var(--display); font-weight: 900; font-size: clamp(24px, 3vw, 34px); color: #fff; letter-spacing: -0.02em; text-shadow: 0 0 24px rgba(255,40,80,.35); }
+  .tier .usd small { font-family: var(--body); font-weight: 500; font-size: 13px; color: #a99fb6; letter-spacing: 0; text-shadow: none; }
+  .tier .rbx { font-family: var(--mono); font-size: 13px; color: #ffb3c2; padding: 5px 10px; border-radius: 999px; background: rgba(255,40,80,0.1); border: 1px solid rgba(255,60,90,0.3); }
+  .tier .note { margin: 10px 0 0; font-size: 12.5px; color: #ff8fa6; }
+  .tier.wide { grid-column: span 2; }
+  .tier.ultimate { padding: 34px 32px; background: radial-gradient(ellipse at 80% 0%, rgba(255,40,80,0.35), transparent 60%), linear-gradient(160deg, #2a0712, #0d0610); border-color: rgba(255,60,90,0.5); }
+  .tier.ultimate::after { background: radial-gradient(ellipse at 80% 0%, rgba(255,40,80,0.3), transparent 60%), linear-gradient(160deg, #24060f, #0b0510); }
+  .tier.ultimate::before { opacity: .55; }
+  .tier.ultimate h3 { font-size: clamp(24px, 3.4vw, 40px); }
+  .tier.ultimate .usd { font-size: clamp(34px, 5vw, 60px); }
+  .tier.ultimate .badge { position: absolute; top: 18px; right: 20px; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: #fff; padding: 5px 10px; border-radius: 999px; background: #ff2a55; animation: alarm 1.6s ease-in-out infinite; }
+  .tier.reveal { transform: translateY(30px) skewY(2deg); }
+  .tier.reveal.in { transform: none; }
+  .scale-bar { position: relative; height: 10px; margin-top: 18px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
+  .scale-bar i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #7c3aed, #ff2a55); transition: transform 1.6s cubic-bezier(.2,.8,.2,1) .3s; }
+  .tier.in .scale-bar i { transform: scaleX(1); }
+  .scale-labels { display: flex; justify-content: space-between; margin-top: 8px; font-family: var(--mono); font-size: 12px; color: #ffb3c2; }
+  body.on-prices .nav { background: rgba(10,4,10,0.9); border-color: rgba(255,60,90,0.2); }
+  body.on-prices #player { background: rgba(14,6,12,0.95); border-color: rgba(255,60,90,0.25); }
+
+  @media (max-width: 900px) {
+    .contrib-grid { grid-template-columns: 1fr 1fr; }
+    .tiers { grid-template-columns: 1fr; } .tier.wide { grid-column: span 1; }
+    .beam { display: none; }
+  }
+  @media (max-width: 600px) {
+    .contrib-grid { grid-template-columns: 1fr; }
+    .nav-links { display: flex !important; gap: 0; font-size: 12px; } .nav-links a { padding: 6px 8px; }
+    .nav .btn.small { display: none; }
+  }
+
+  .pl-prog { height: 2px; margin: 10px 2px 0; border-radius: 2px; background: rgba(205,214,244,.08); overflow: hidden; display: none; }
+  .pl-prog i { display: block; height: 100%; background: linear-gradient(90deg, #cba6f7, #89dceb); transform-origin: left; transform: scaleX(0); }
+  #player.audio-mode .pl-prog { display: block; }
+  #player.audio-mode .pl-embed, #player.audio-mode .pl-hint { display: none; }
+  .pl-list li.nofile { opacity: .35; }
 </style>
 </head>
 <body>
@@ -510,6 +665,7 @@
       <button type="button" id="plMore" aria-label="Show playlist" aria-expanded="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg></button>
     </div>
   </div>
+  <div class="pl-prog"><i id="plProg"></i></div>
   <div class="pl-panel">
     <ul class="pl-list" id="plList"></ul>
     <p class="pl-hint">Your browser blocked autoplay. Press play on the Spotify player below.</p>
@@ -518,7 +674,7 @@
 </div>
 
 <header class="nav">
-  <a href="#top" class="logo" aria-label="Draco — home">
+  <a href="#/" class="logo" aria-label="Draco — home">
     <!-- Draco's mark: a four-point star with orbit rings (original) -->
     <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
       <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cba6f7"/><stop offset=".55" stop-color="#89dceb"/><stop offset="1" stop-color="#fab387"/></linearGradient></defs>
@@ -533,14 +689,15 @@
     DRACO
   </a>
   <nav class="nav-links" aria-label="Sections">
-    <a href="#about">About</a>
-    <a href="#work">Work</a>
-    <a href="#goals">Goals</a>
+    <a href="#/">Home</a>
+    <a href="#/contributions">Contributions</a>
+    <a href="#/prices">Prices</a>
   </nav>
   <a class="btn small primary magnetic" href="https://discord.gg/5urcht9wns" target="_blank" rel="noopener">Join the crew <span class="arrow">→</span></a>
 </header>
 
 <main id="top">
+<div class="page" data-page="home">
   <!-- ================= HERO ================= -->
   <section class="hero">
     <canvas id="field" aria-hidden="true"></canvas>
@@ -730,6 +887,82 @@
       </div>
     </div>
   </section>
+</div>
+
+<!-- ================= CONTRIBUTIONS PAGE ================= -->
+<div class="page" data-page="contributions" hidden>
+  <div class="night" aria-hidden="true">
+    <div class="moon-wrap" id="moon">
+      <div class="moon-halo"></div>
+      <svg class="moon" viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="moonFill" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#fffbea"/><stop offset=".6" stop-color="#f9e2af"/><stop offset="1" stop-color="#d9b977"/></radialGradient>
+          <mask id="crescent"><rect width="200" height="200" fill="#fff"/><circle cx="132" cy="78" r="72" fill="#000"/></mask>
+        </defs>
+        <circle cx="100" cy="100" r="80" fill="url(#moonFill)" mask="url(#crescent)"/>
+        <circle cx="62" cy="128" r="7" fill="#e6c98a" opacity=".55" mask="url(#crescent)"/>
+        <circle cx="46" cy="96" r="4.5" fill="#e6c98a" opacity=".5" mask="url(#crescent)"/>
+        <circle cx="80" cy="160" r="5" fill="#e6c98a" opacity=".45" mask="url(#crescent)"/>
+      </svg>
+    </div>
+    <div class="beam"></div>
+    <div class="clouds back">
+      <svg class="cloud c1" viewBox="0 0 400 140"><path d="M40 120h320a40 40 0 0 0 0-80 62 62 0 0 0-112-26A70 70 0 0 0 128 34a46 46 0 0 0-88 22 32 32 0 0 0 0 64Z"/></svg>
+      <svg class="cloud c2" viewBox="0 0 400 140"><path d="M30 120h330a36 36 0 0 0 0-72 56 56 0 0 0-104-18 64 64 0 0 0-116 14 40 40 0 0 0-110 44 16 16 0 0 0 0 32Z"/></svg>
+    </div>
+    <div class="clouds front">
+      <svg class="cloud c3" viewBox="0 0 400 140"><path d="M40 120h320a40 40 0 0 0 0-80 62 62 0 0 0-112-26A70 70 0 0 0 128 34a46 46 0 0 0-88 22 32 32 0 0 0 0 64Z"/></svg>
+      <svg class="cloud c4" viewBox="0 0 400 140"><path d="M30 120h330a36 36 0 0 0 0-72 56 56 0 0 0-104-18 64 64 0 0 0-116 14 40 40 0 0 0-110 44 16 16 0 0 0 0 32Z"/></svg>
+      <svg class="cloud c5" viewBox="0 0 400 140"><path d="M40 120h320a40 40 0 0 0 0-80 62 62 0 0 0-112-26A70 70 0 0 0 128 34a46 46 0 0 0-88 22 32 32 0 0 0 0 64Z"/></svg>
+    </div>
+    <div class="twinkles" id="twinkles"></div>
+  </div>
+
+  <section class="contrib-hero">
+    <div class="wrap">
+      <div class="kicker reveal">✦ &nbsp;games i've animated for</div>
+      <h1 class="tilt-text page-title" data-text="Contributions">Contributions</h1>
+      <p class="sub reveal">Studios and games I've animated for, all lit by the same moon. Join their Discords to see the work in action.</p>
+      <div class="c-stats reveal">
+        <div><b data-count="6">0</b><span>games</span></div>
+        <div><b data-count="1269503" data-short="1">0</b><span>discord members</span></div>
+        <div><b data-count="1717836394" data-short="1">0</b><span>roblox visits</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="contrib-list">
+    <div class="wrap"><div class="contrib-grid" id="contribGrid"></div></div>
+  </section>
+</div>
+
+<!-- ================= PRICES PAGE ================= -->
+<div class="page dark" data-page="prices" hidden>
+  <div class="abyss" aria-hidden="true">
+    <canvas id="haki"></canvas>
+    <div class="embers" id="embers"></div>
+    <div class="flash" id="flash"></div>
+  </div>
+  <section class="prices-hero">
+    <div class="wrap">
+      <div class="kicker reveal">✦ &nbsp;commission rates</div>
+      <h1 class="tilt-text page-title glitch" data-text="Prices">Prices</h1>
+      <p class="sub reveal">I prefer <b>USD</b>, but if you can't do USD it's cool. Robux works too.</p>
+      <div class="chips reveal">
+        <span class="chip">All prices are negotiable</span>
+        <span class="chip">Cashapp (18-) · Robux</span>
+        <span class="chip hot">Advanced = 1.5× base price</span>
+      </div>
+      <a class="terms reveal" href="https://discord.gg/5urcht9wns" target="_blank" rel="noopener">
+        <span class="warn">!</span>
+        <span><b>Make sure you read my terms and conditions</b><small>They're pinned in my Discord before you order</small></span>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </section>
+  <section class="price-list">
+    <div class="wrap"><div class="tiers" id="tiers"></div></div>
+  </section>
+</div>
 </main>
 
 <footer>
@@ -791,7 +1024,7 @@ const PORTFOLIO = {
     trailPush(mouse.x, mouse.y, now);
   }, { passive: true });
   document.addEventListener("pointerleave", () => (mouse.active = false));
-  document.addEventListener("mouseover", (e) => { mouse.hover = !!e.target.closest("a, button, .card, .poster, .draco span, .btn, .eraser, .pl-list li"); });
+  document.addEventListener("mouseover", (e) => { mouse.hover = !!e.target.closest("a, button, .card, .poster, .draco span, .btn, .eraser, .pl-list li, .gcard, .tier, .lt, .chip, .terms"); });
   addEventListener("pointerdown", (e) => burst(e.clientX, e.clientY));
 
   /* =====================================================================
@@ -1392,6 +1625,7 @@ const PORTFOLIO = {
 
   /* ---------------- reveal, counters ---------------- */
   const fmt = (n) => Math.round(n).toLocaleString("en-US");
+  const shortNum = (n) => (n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : Math.round(n) + "");
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -1403,8 +1637,8 @@ const PORTFOLIO = {
   }, { threshold: 0.15 });
   function countUp(el) {
     if (el._done) return; el._done = true;
-    const to = +el.dataset.count, t0 = performance.now(), dur = 1600;
-    const step = (now) => { const k = Math.min(1, (now - t0) / dur); el.textContent = fmt(to * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(step); };
+    const to = +el.dataset.count, t0 = performance.now(), dur = 1600, f = el.dataset.short ? shortNum : fmt;
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur); el.textContent = f(to * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
   document.querySelectorAll(".reveal, .slash").forEach((el, i) => { el.style.transitionDelay = (el.classList.contains("work") ? (i % 3) * 80 : 0) + "ms"; io.observe(el); });
@@ -1455,27 +1689,31 @@ const PORTFOLIO = {
   resizeAll();
 
   /* =====================================================================
-     MUSIC — Spotify playlist that plays in order, with start times
+     MUSIC — audio files like guns.lol (exact start times, crossfades).
+     Put the songs in media/music/ with these file names. "start" is in seconds
+     (1:25 = 85). Whatever you put there is exactly where the song starts.
+     If a file is missing, the site falls back to the Spotify player.
      ===================================================================== */
   const TRACKS = [
-    { id: "5ZVRxhmWI3uPcuu8JkxwvR", title: "Fête Feeling", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e026aff083d75af038fc1f7a0d6" },
-    { id: "7FhAKMSYNyOwo4kr0G9I3c", title: "Power", start: 85, cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0288cd814fbed16ea0bdd28136" },
-    { id: "4dIYdBeZRIG0m1YDcbQRUO", title: "tokyo", start: 45, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02e95b8dd89f0a9e52bfe39f96" },
-    { id: "4iSplUhzQKtV9r2dP1cTW7", title: "Free Mind", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a6ae95db1d0029ae2de63d15" },
-    { id: "11pEKMLmavDu8fxOB5QjbQ", title: "Pipe Down", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02cd945b4e3de57edd28481a3f" },
+    { file: "media/music/fete-feeling.mp3", id: "5ZVRxhmWI3uPcuu8JkxwvR", title: "Fête Feeling", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e026aff083d75af038fc1f7a0d6" },
+    { file: "media/music/power.mp3", id: "7FhAKMSYNyOwo4kr0G9I3c", title: "Power", start: 85, cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0288cd814fbed16ea0bdd28136" },
+    { file: "media/music/tokyo.mp3", id: "4dIYdBeZRIG0m1YDcbQRUO", title: "tokyo", start: 45, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02e95b8dd89f0a9e52bfe39f96" },
+    { file: "media/music/free-mind.mp3", id: "4iSplUhzQKtV9r2dP1cTW7", title: "Free Mind", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a6ae95db1d0029ae2de63d15" },
+    { file: "media/music/pipe-down.mp3", id: "11pEKMLmavDu8fxOB5QjbQ", title: "Pipe Down", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02cd945b4e3de57edd28481a3f" },
   ];
+  const FADE = 2.5, VOL = 0.7;
   const player = document.getElementById("player");
   const plTitle = document.getElementById("plTitle"), plIdx = document.getElementById("plIdx"), plCover = document.getElementById("plCover");
-  const plList = document.getElementById("plList"), plPlay = document.getElementById("plPlay");
+  const plList = document.getElementById("plList"), plPlay = document.getElementById("plPlay"), plProg = document.getElementById("plProg");
   const ICON_PLAY = plPlay.innerHTML;
   const ICON_PAUSE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
-  let trackLoadedAt = 0, loadedIdx = 0, ctrl = null, idx = 0, started = false, wantPlay = false, advancing = false, pendingSeek = null, isPlaying = false;
   const fmtS = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`;
+  let idx = 0, isPlaying = false, engine = "probing", wantStart = false, userStarted = false;
 
   TRACKS.forEach((t, i) => {
     const li = document.createElement("li");
     li.innerHTML = `<img src="${t.cover}" alt=""><span>${t.title}</span><small>${t.start ? "from " + fmtS(t.start) : ""}</small>`;
-    li.addEventListener("click", () => loadTrack(i, true));
+    li.addEventListener("click", () => playIndex(i));
     plList.appendChild(li);
   });
   function renderTrack() {
@@ -1488,24 +1726,83 @@ const PORTFOLIO = {
     player.classList.toggle("playing", on);
     plPlay.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
   }
-  function loadTrack(i, autoplay) {
+
+  /* ---------- audio-file engine: two decks so songs can crossfade ---------- */
+  const decks = [new Audio(), new Audio()];
+  decks.forEach((a) => { a.preload = "auto"; a.volume = 0; });
+  let cur = 0;
+  function fade(a, to, secs, done) {
+    cancelAnimationFrame(a._fade);
+    const from = a.volume, t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / (secs * 1000));
+      a.volume = clamp(from + (to - from) * k, 0, 1);
+      if (k < 1) a._fade = requestAnimationFrame(step); else if (done) done();
+    };
+    a._fade = requestAnimationFrame(step);
+  }
+  const hasFile = (i) => TRACKS[i].ok;
+  function nextUsable(i, dir = 1) {
+    for (let k = 0; k < TRACKS.length; k++) { const j = ((i + k * dir) % TRACKS.length + TRACKS.length) % TRACKS.length; if (hasFile(j)) return j; }
+    return -1;
+  }
+  function audioPlay(i, dir = 1) {
+    i = nextUsable(i, dir); if (i < 0) return;
+    idx = i; renderTrack();
+    const old = decks[cur]; cur ^= 1; const a = decks[cur];
+    const start = TRACKS[i].start || 0;
+    a._adv = false;
+    a.volume = 0;
+    // "#t=" makes the browser start exactly at the timestamp; it's re-applied below to be sure
+    a.src = TRACKS[i].file + (start ? "#t=" + start : "");
+    const applyStart = () => {
+      // a start time past the end of the song (a typo) would skip it instantly, so play it from the top instead
+      const s0 = a.duration && start >= a.duration - FADE - 1 ? 0 : start;
+      if (Math.abs(a.currentTime - s0) > 0.5) a.currentTime = s0;
+    };
+    if (a.readyState >= 1) applyStart(); else a.addEventListener("loadedmetadata", applyStart, { once: true });
+    a.play().then(() => {
+      userStarted = true;
+      setPlaying(true); player.classList.remove("blocked");
+      fade(a, VOL, FADE);
+    }).catch(() => { setPlaying(false); wantStart = true; }); // blocked until the first click/tap/key
+    if (!old.paused) fade(old, 0, FADE, () => old.pause());
+  }
+  decks.forEach((a) => {
+    a.addEventListener("timeupdate", () => {
+      if (a !== decks[cur] || a._adv || !a.duration) return;
+      if (a.duration - a.currentTime <= FADE) { a._adv = true; audioPlay(idx + 1); } // crossfade into the next song
+    });
+    a.addEventListener("ended", () => { if (a === decks[cur] && !a._adv) { a._adv = true; audioPlay(idx + 1); } });
+  });
+  function audioToggle() {
+    const a = decks[cur];
+    if (!a.src) return audioPlay(idx);
+    if (a.paused || a._pausing) {
+      a._pausing = false;
+      a.play().then(() => { userStarted = true; setPlaying(true); player.classList.remove("blocked"); fade(a, VOL, 0.8); }).catch(() => {});
+    } else {
+      a._pausing = true; setPlaying(false);
+      fade(a, 0, 0.6, () => { if (a._pausing) { a.pause(); a._pausing = false; } });
+    }
+  }
+
+  /* ---------- Spotify fallback (used only if no song files are found) ---------- */
+  let trackLoadedAt = 0, loadedIdx = 0, ctrl = null, started = false, spWant = false, advancing = false, pendingSeek = null;
+  function spLoad(i, autoplay) {
     idx = (i + TRACKS.length) % TRACKS.length;
     renderTrack();
     started = started || autoplay;
-    if (!ctrl) { wantPlay = autoplay; return; }
+    if (!ctrl) { spWant = autoplay; return; }
     advancing = false;
     const t = TRACKS[idx];
     pendingSeek = t.start || null;
-    // the embed starts on song 1, so it only needs reloading for other songs
-    // start times are applied with a seek once the song is playing (only possible on full songs, not 30s previews)
     if (idx !== loadedIdx) { ctrl.loadUri(`spotify:track:${t.id}`); loadedIdx = idx; }
     trackLoadedAt = performance.now();
-    if (autoplay) requestPlay();
+    if (autoplay) spRequestPlay();
   }
-  // play, retry once the new song has loaded, and if the browser still blocks it,
-  // open the panel so the Spotify play button can be pressed directly
   let playTimers = [];
-  function requestPlay() {
+  function spRequestPlay() {
     playTimers.forEach(clearTimeout);
     ctrl.play();
     playTimers = [
@@ -1521,55 +1818,96 @@ const PORTFOLIO = {
   window.onSpotifyIframeApiReady = (API) => {
     API.createController(document.getElementById("spEmbed"), { uri: `spotify:track:${TRACKS[0].id}`, width: "100%", height: 80 }, (c) => {
       ctrl = c;
-      c.addListener("ready", () => {
-        if (wantPlay) { wantPlay = false; loadTrack(idx, true); }
-        else if (!started) c.play(); // try to autoplay right away; most browsers wait for the first click
-      });
+      c.addListener("ready", () => { if (spWant) { spWant = false; spLoad(idx, true); } else if (!started) c.play(); });
       c.addListener("playback_update", (e) => {
         const d = e.data; if (!d) return;
         setPlaying(!d.isPaused);
         if (!d.isPaused) player.classList.remove("blocked");
-        // fallback in case the start time wasn't applied on load (full tracks only, not 30s previews)
         if (pendingSeek && !d.isPaused && d.duration > 0) {
           if (d.duration > pendingSeek * 1000 + 5000 && d.position < pendingSeek * 1000 - 2000) c.seek(pendingSeek);
           pendingSeek = null;
         }
-        // when a song ends, move on to the next one
         const settled = performance.now() - trackLoadedAt > 3000;
         if (settled && !d.isPaused && d.duration > 0 && d.position >= d.duration - 800 && d.position <= d.duration + 1500 && !advancing) {
           advancing = true;
-          loadTrack(idx + 1, true);
+          spLoad(idx + 1, true);
         }
       });
     });
   };
-  plPlay.addEventListener("click", () => {
-    if (!started || !ctrl) return loadTrack(idx, true);
-    ctrl.togglePlay();
+  function useSpotify() {
+    engine = "spotify";
+    player.classList.remove("audio-mode");
+    const s = document.createElement("script");
+    s.src = "https://open.spotify.com/embed/iframe-api/v1"; s.async = true;
+    document.body.appendChild(s);
+    if (wantStart) spLoad(idx, true);
+  }
+
+  /* ---------- one front door for both engines ---------- */
+  function playIndex(i, dir = 1) {
+    if (engine === "audio") audioPlay(i, dir);
+    else if (engine === "spotify") spLoad(i, true);
+    else { idx = (i + TRACKS.length) % TRACKS.length; renderTrack(); wantStart = true; }
+  }
+  function startMusic() {
+    if (isPlaying) return;
+    if (engine === "audio") { if (!decks[cur].src) audioPlay(idx); else if (decks[cur].paused) audioToggle(); }
+    else if (engine === "spotify") { if (!started || !ctrl) spLoad(idx, true); }
+    else wantStart = true;
+  }
+  plPlay.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (engine === "audio") audioToggle();
+    else if (engine === "spotify") { if (!started || !ctrl) spLoad(idx, true); else ctrl.togglePlay(); }
+    else wantStart = true;
   });
-  document.getElementById("plPrev").addEventListener("click", () => loadTrack(idx - 1, true));
-  document.getElementById("plNext").addEventListener("click", () => loadTrack(idx + 1, true));
+  document.getElementById("plPrev").addEventListener("click", (e) => { e.stopPropagation(); playIndex(idx - 1, -1); });
+  document.getElementById("plNext").addEventListener("click", (e) => { e.stopPropagation(); playIndex(idx + 1); });
   document.getElementById("plMore").addEventListener("click", (e) => {
+    e.stopPropagation();
     const open = player.classList.toggle("open");
     e.currentTarget.setAttribute("aria-expanded", open);
   });
   renderTrack();
 
-  // intro splash: a click is needed before browsers allow sound
+  // find out which song files exist (works on a server and from a double-clicked file)
+  Promise.all(TRACKS.map((t) => new Promise((res) => {
+    const p = new Audio(); p.preload = "metadata";
+    const done = (ok) => { clearTimeout(to); p.removeAttribute("src"); p.load(); res((t.ok = ok)); };
+    const to = setTimeout(() => done(false), 6000);
+    p.addEventListener("loadedmetadata", () => done(true), { once: true });
+    p.addEventListener("error", () => done(false), { once: true });
+    p.src = t.file;
+  }))).then(() => {
+    [...plList.children].forEach((li, i) => li.classList.toggle("nofile", !TRACKS[i].ok));
+    if (TRACKS.some((t) => t.ok)) {
+      engine = "audio";
+      player.classList.add("audio-mode");
+      audioPlay(idx); // autoplay right away; if the browser blocks it, the first click/tap/key starts it
+    } else useSpotify();
+  });
+
+  // the very first click, tap or key press anywhere starts the music if autoplay was blocked
+  const firstGesture = () => { if (!userStarted && !isPlaying) startMusic(); };
+  ["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, firstGesture, { capture: true, passive: true }));
+
+  // intro splash (guns.lol style): click to enter, which also unlocks sound
   const intro = document.getElementById("intro");
-  if (location.protocol === "file:") {
-    // Spotify's player won't run from a double-clicked file; it needs a web address
-    intro.querySelector("p").textContent = "Music needs the site opened through serve.bat or a real web address";
-  }
+  if (location.protocol === "file:") intro.querySelector("p").textContent = "Tip: open the site through serve.bat for the full experience · click to enter ♪";
   document.documentElement.style.overflow = "hidden";
-  const enter = (withMusic) => {
+  const enter = () => {
     intro.classList.add("gone");
     document.documentElement.style.overflow = "";
     setTimeout(() => player.classList.add("show"), 500);
-    if (withMusic) loadTrack(0, true);
+    startMusic();
   };
-  // one click anywhere on the welcome screen starts the music (browsers require that first click)
-  intro.addEventListener("click", () => { if (!intro.classList.contains("gone")) enter(true); });
+  intro.addEventListener("click", () => { if (!intro.classList.contains("gone")) enter(); });
+  function updateProgress() {
+    if (engine !== "audio") return;
+    const a = decks[cur];
+    plProg.style.transform = `scaleX(${a.duration ? a.currentTime / a.duration : 0})`;
+  }
 
   /* =====================================================================
      DRACO UNIVERSITY — hall pass: pencil writes on hover, stamp + paper bits on click
@@ -1593,21 +1931,234 @@ const PORTFOLIO = {
     }
   });
 
+  /* =====================================================================
+     CONTRIBUTIONS + PRICES content
+     ===================================================================== */
+  const DISCORD_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.5 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18.1a19.8 19.8 0 0 0 6 3l1.3-2a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4-2 1 1.3 2a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.7-3.5-13.7ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4S9.2 15.3 8 15.3Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>';
+  const ROBLOX_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 1 1 17.2 18.8 23 23 6.8 5.2 1Zm8.4 13.9-4.3-1.1 1.1-4.3 4.3 1.1-1.1 4.3Z"/></svg>';
+  const CONTRIBS = [
+    { name: "Combat Warriors", key: "cw", invite: "combatwarriors", desc: "Roblox's chaotic weapon-combat battleground.", members: "588K", visits: "1.46B visits", place: 4282985734 },
+    { name: "Anime Warriors III", key: "aw3", invite: "animewarriors3", desc: "Shibuya Incident: anime battles on Roblox.", members: "105K", visits: "95.7M visits", place: 18923620224 },
+    { name: "Anime Final Quest", key: "afq", invite: "finalquest", desc: "Anime dungeon game by CELL GAMES.", members: "247K", visits: "159M visits", place: 100744519298647 },
+    { name: "GHOUL://RE", key: "ghoul", invite: "ghoulre", desc: "A Roblox Tokyo Ghoul PvP game.", members: "265K" },
+    { name: "Apocrypha", key: "apoc", invite: "apocrypha", desc: "Project PNEUMA.", members: "53K", ribbon: "My first commission" },
+    { name: "Devout", key: "devout", invite: "devout", desc: "“If I cannot move hell, then I will bring down the heavens.”", members: "8.4K" },
+  ];
+  const cg = document.getElementById("contribGrid");
+  CONTRIBS.forEach((g, i) => {
+    const el = document.createElement("div");
+    el.className = "gcard reveal tilt";
+    el.dataset.tilt = "6";
+    el.innerHTML = `
+      <div class="g-thumb"><img src="media/contrib/${g.key}-thumb.jpg" alt="${g.name}" loading="lazy"><span class="g-shine"></span>${g.ribbon ? `<span class="ribbon">✦ ${g.ribbon}</span>` : ""}</div>
+      <div class="g-body"><img class="g-icon" src="media/contrib/${g.key}-icon.png" alt=""><h3>${g.name}</h3></div>
+      <p class="g-desc">${g.desc}</p>
+      <div class="g-stats"><span>${g.members} discord members</span>${g.visits ? `<span>${g.visits}</span>` : ""}</div>
+      <div class="g-links">
+        <a class="g-btn discord" href="https://discord.gg/${g.invite}" target="_blank" rel="noopener">${DISCORD_SVG} discord.gg/${g.invite}</a>
+        ${g.place ? `<a class="g-btn roblox" href="https://www.roblox.com/games/${g.place}" target="_blank" rel="noopener">${ROBLOX_SVG} Play</a>` : ""}
+      </div>`;
+    el.style.transitionDelay = (i % 3) * 90 + "ms";
+    cg.appendChild(el);
+  });
+
+  const TIERS = [
+    { name: "Full Moveset", detail: "Walk, Run, Jump, Climb, Dash, etc.", usd: "$15 – $20", per: "each movement anim", rbx: "4.5k R$", note: "Advanced is 1.5× the original price. Extra add-ons are negotiated." },
+    { name: "M1s", detail: "Basic attack strings", usd: "$15", per: "each m1", rbx: "$20 with legs", note: "With legs it's $20." },
+    { name: "Idles", detail: "Regular loop", usd: "$30", rbx: "10k R$" },
+    { name: "Advanced Idles", detail: "More personality, more motion", usd: "$30 – $60", rbx: "20k R$" },
+    { name: "Spawn Animation", detail: "3 – 5 seconds", usd: "$100+", rbx: "30k – 60k+ R$" },
+    { name: "RPG / Basic BG Moves", detail: "Base moves", usd: "$20 – $120", rbx: "15k – 50k R$" },
+    { name: "BG Advanced Base Move", detail: "Battlegrounds-grade move", usd: "$300 – $500", rbx: "100k – 200k R$", wide: true },
+    { name: "Ultimate BG Moves / Awakening", detail: "The big one. Full cinematic ultimate or awakening.", usd: "$800 – $1.5k", rbx: "250k – 500k R$", ultimate: true },
+    { name: "Cutscenes", detail: "Priced by length", usd: "$200 – $600+", rbx: "Robux negotiable", scale: true },
+  ];
+  const tiersEl = document.getElementById("tiers");
+  TIERS.forEach((t, i) => {
+    const el = document.createElement("div");
+    el.className = `tier reveal${t.wide || t.ultimate || t.scale ? " wide" : ""}${t.ultimate ? " ultimate" : ""}`;
+    el.innerHTML = `${t.ultimate ? '<span class="badge">AWAKENING</span>' : ""}
+      <span class="num">${String(i + 1).padStart(2, "0")}</span>
+      <h3>${t.name}</h3><p class="detail">${t.detail}</p>
+      ${t.scale ? '<div class="scale-bar"><i></i></div><div class="scale-labels"><span>10s = $200</span><span>30s = $600+</span></div>' : ""}
+      <div class="cost"><span class="usd" data-scramble="${t.usd}">${t.usd}${t.per ? ` <small>/ ${t.per}</small>` : ""}</span><span class="rbx">${t.rbx}</span></div>
+      ${t.note ? `<p class="note">${t.note}</p>` : ""}`;
+    el.style.transitionDelay = (i % 2) * 80 + "ms";
+    tiersEl.appendChild(el);
+  });
+
+  /* ---------------- tilting letters ---------------- */
+  const tiltLetters = [];
+  document.querySelectorAll(".tilt-text").forEach((h) => {
+    const text = h.textContent;
+    h.setAttribute("aria-label", text);
+    h.innerHTML = [...text].map((c) => `<span class="lt" aria-hidden="true">${c === " " ? "&nbsp;" : c}</span>`).join("");
+    h.querySelectorAll(".lt").forEach((s) => tiltLetters.push({ el: s, r: 0, y: 0, s: 1 }));
+  });
+  function updateTilt() {
+    if (currentPage === "home") return;
+    const live = tiltLetters.filter((L) => L.el.closest(".page").dataset.page === currentPage);
+    const rects = live.map((L) => L.el.getBoundingClientRect()); // read everything first, then write
+    for (let i = 0; i < live.length; i++) {
+      const L = live[i], b = rects[i];
+      if (b.bottom < 0 || b.top > innerHeight) continue;
+      const dx = mouse.x - (b.left + b.width / 2), dy = mouse.y - (b.top + b.height / 2 - L.y);
+      const inf = mouse.active ? Math.exp(-(dx * dx + dy * dy) / (2 * 90 * 90)) : 0;
+      const tr = clamp(-dx / 6, -18, 18) * inf, ty = -22 * inf, ts = 1 + 0.18 * inf;
+      L.r += (tr - L.r) * 0.18; L.y += (ty - L.y) * 0.18; L.s += (ts - L.s) * 0.18;
+      L.el.style.transform = `translateY(${L.y.toFixed(2)}px) rotate(${L.r.toFixed(2)}deg) scale(${L.s.toFixed(3)})`;
+    }
+  }
+
+  /* ---------------- night sky extras ---------------- */
+  const tw = document.getElementById("twinkles");
+  for (let i = 0; i < 46; i++) {
+    const s = document.createElement("i");
+    if (i % 9 === 0) s.className = "big";
+    s.style.left = (hash(i, 1) * 100) + "%"; s.style.top = (hash(i, 2) * 70) + "%";
+    s.style.animationDelay = (-hash(i, 3) * 3) + "s"; s.style.animationDuration = (2 + hash(i, 4) * 3) + "s";
+    tw.appendChild(s);
+  }
+  setInterval(() => {
+    if (currentPage !== "contributions" || document.hidden) return;
+    const s = document.createElement("span");
+    s.className = "shooting";
+    s.style.left = (50 + Math.random() * 50) + "vw"; s.style.top = (Math.random() * 30) + "vh";
+    tw.appendChild(s); setTimeout(() => s.remove(), 1300);
+  }, 3200);
+  const moon = document.getElementById("moon");
+
+  /* ---------------- haki lightning (prices) ---------------- */
+  const haki = document.getElementById("haki"), hx = haki.getContext("2d");
+  const flashEl = document.getElementById("flash");
+  let bolts = [], nextBolt = 1;
+  function sizeHaki() { haki.width = innerWidth; haki.height = innerHeight; }
+  addEventListener("resize", () => { if (currentPage === "prices") sizeHaki(); });
+  function makeBolt(x0, y0, x1, y1, depth) {
+    const pts = [[x0, y0]];
+    const n = 14;
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      pts.push([lerp(x0, x1, t) + (Math.random() - 0.5) * 80 * (1 - t * 0.5), lerp(y0, y1, t) + (Math.random() - 0.5) * 20]);
+    }
+    pts.push([x1, y1]);
+    const b = { pts, life: 1, w: depth ? 1.2 : 2.6, kids: [] };
+    if (!depth) for (let k = 0; k < 3; k++) {
+      const p = pts[3 + ((Math.random() * (n - 5)) | 0)];
+      b.kids.push(makeBolt(p[0], p[1], p[0] + (Math.random() - 0.5) * 300, p[1] + 80 + Math.random() * 200, 1));
+    }
+    return b;
+  }
+  function strike(x) {
+    const W2 = haki.width, H2 = haki.height;
+    x = x ?? Math.random() * W2;
+    bolts.push(makeBolt(x, -10, x + (Math.random() - 0.5) * 400, H2 * (0.4 + Math.random() * 0.5), 0));
+    flashEl.style.setProperty("--fx", (x / W2) * 100 + "%");
+    flashEl.classList.remove("on"); void flashEl.offsetWidth; flashEl.classList.add("on");
+  }
+  function drawBolt(b) {
+    hx.globalAlpha = b.life;
+    hx.beginPath(); b.pts.forEach((p, i) => (i ? hx.lineTo(p[0], p[1]) : hx.moveTo(p[0], p[1])));
+    hx.strokeStyle = "rgba(255,60,100,0.5)"; hx.lineWidth = b.w * 5; hx.stroke();
+    hx.strokeStyle = "#1a0006"; hx.lineWidth = b.w * 2.2; hx.stroke();
+    hx.strokeStyle = "#ffd6df"; hx.lineWidth = b.w * 0.6; hx.stroke();
+    b.kids.forEach((k) => { k.life = b.life; drawBolt(k); });
+  }
+  function drawHaki(dt) {
+    hx.clearRect(0, 0, haki.width, haki.height);
+    nextBolt -= dt;
+    if (nextBolt <= 0) { strike(); nextBolt = 1.6 + Math.random() * 3.2; }
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      const b = bolts[i]; b.life -= dt * 2.2;
+      if (b.life <= 0) { bolts.splice(i, 1); continue; }
+      drawBolt(b);
+    }
+    hx.globalAlpha = 1;
+  }
+  tiersEl.addEventListener("mouseenter", (e) => { const u = e.target.closest?.(".tier.ultimate"); if (u) strike(u.getBoundingClientRect().left + u.offsetWidth / 2); }, true);
+  const emb = document.getElementById("embers");
+  for (let i = 0; i < 26; i++) {
+    const e = document.createElement("i");
+    e.style.left = (hash(i, 7) * 100) + "%";
+    e.style.setProperty("--dx", ((hash(i, 8) - 0.5) * 160) + "px");
+    e.style.animationDuration = (7 + hash(i, 9) * 9) + "s"; e.style.animationDelay = (-hash(i, 10) * 14) + "s";
+    if (i % 3 === 0) e.style.background = e.style.boxShadow = "#a855f7";
+    emb.appendChild(e);
+  }
+  // prices count/scramble in when a tier appears
+  const SCR = "$0123456789k+–";
+  function scramble(el) {
+    const target = el.dataset.scramble, small = el.querySelector("small")?.outerHTML || "";
+    let f = 0;
+    const id = setInterval(() => {
+      f++;
+      const out = [...target].map((c, i) => (c === " " || i < f / 2 ? c : SCR[(Math.random() * SCR.length) | 0])).join("");
+      el.innerHTML = out + (small ? " " + small : "");
+      if (f / 2 >= target.length) clearInterval(id);
+    }, 35);
+  }
+  new MutationObserver((ms) => ms.forEach((m) => { if (m.target.classList.contains("in") && !m.target._scr) { m.target._scr = 1; scramble(m.target.querySelector(".usd")); } }))
+    .observe(tiersEl, { subtree: true, attributes: true, attributeFilter: ["class"] });
+
+  /* =====================================================================
+     ROUTER — Home / Contributions / Prices with smooth transitions
+     ===================================================================== */
+  const pages = [...document.querySelectorAll(".page")];
+  let currentPage = "home";
+  const routeOf = (hash) => (hash === "#/contributions" ? "contributions" : hash === "#/prices" ? "prices" : "home");
+  function showPage(name) {
+    currentPage = name;
+    pages.forEach((p) => (p.hidden = p.dataset.page !== name));
+    document.body.classList.toggle("on-prices", name === "prices");
+    document.querySelectorAll(".nav-links a").forEach((a) => a.classList.toggle("on", routeOf(a.getAttribute("href")) === name && a.getAttribute("href").startsWith("#/") || (name === "home" && a.getAttribute("href") === "#/")));
+    if (name === "prices") sizeHaki();
+    // reveal-on-scroll items on the new page
+    requestAnimationFrame(() => pages.find((p) => p.dataset.page === name).querySelectorAll(".reveal:not(.in), .slash:not(.in)").forEach((el) => { io.unobserve(el); io.observe(el); }));
+  }
+  let clickX = innerWidth / 2, clickY = 80;
+  document.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#/"]'); if (a) { clickX = e.clientX; clickY = e.clientY; } }, true);
+  function go(name, scrollTarget) {
+    if (name === currentPage) { if (scrollTarget) scrollTarget.scrollIntoView({ behavior: "smooth" }); return; }
+    const swap = () => { showPage(name); if (scrollTarget) scrollTarget.scrollIntoView(); else window.scrollTo(0, 0); };
+    if (document.startViewTransition && !reduce) {
+      document.documentElement.style.setProperty("--vx", clickX + "px");
+      document.documentElement.style.setProperty("--vy", clickY + "px");
+      document.documentElement.style.scrollBehavior = "auto";
+      document.startViewTransition(swap).finished.finally(() => (document.documentElement.style.scrollBehavior = ""));
+    } else {
+      swap();
+      const p = pages.find((x) => x.dataset.page === name);
+      p.classList.remove("entering"); void p.offsetWidth; p.classList.add("entering");
+    }
+  }
+  function onRoute() {
+    const h = location.hash;
+    if (h.startsWith("#/") || h === "" || h === "#") go(routeOf(h));
+    else { const t = document.querySelector(h); if (t && t.closest('.page[data-page="home"]')) go("home", t); }
+  }
+  addEventListener("hashchange", onRoute);
+  showPage(routeOf(location.hash));
+  if (!location.hash.startsWith("#/") && location.hash.length > 1) onRoute();
+
   /* ---------------- main loop ---------------- */
   let last = performance.now(), bgAcc = 1;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const t = now / 1000;
     bgAcc += dt;
-    if (bgAcc >= 1 / 30) { drawBg(reduce ? 0 : t, Math.min(bgAcc, 0.1)); bgAcc = 0; }
-    drawField(reduce ? 0 : t, dt);
+    const onHome = currentPage === "home", onPrices = currentPage === "prices";
+    if (bgAcc >= 1 / 30) { if (!onPrices) drawBg(reduce ? 0 : t, Math.min(bgAcc, 0.1)); bgAcc = 0; }
+    if (onHome) { drawField(reduce ? 0 : t, dt); updateHuds(); }
     drawFx(t, dt, now);
-    updateHuds();
+    updateTilt();
+    if (onPrices && !reduce) drawHaki(dt);
+    if (currentPage === "contributions") moon.style.transform = `translate(${(mouse.x / innerWidth - 0.5) * -36}px, ${(mouse.y / innerHeight - 0.5) * -24}px)`;
+    updateProgress();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 })();
 </script>
-<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+
 </body>
 </html>
