@@ -493,7 +493,7 @@
     clip-path: polygon(84% 0, 100% 0, 70% 100%, 0 100%); animation: beam 7s ease-in-out infinite; }
   @keyframes beam { 50% { opacity: .5; } }
   .clouds { position: absolute; inset: 0; }
-  .cloud { position: absolute; fill: url(#cloudFill); fill: #2a2a48; will-change: transform; }
+  .cloud { position: absolute; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; will-change: transform; }
   .clouds.back .cloud { fill: #1d1d36; opacity: .8; }
   .clouds.front .cloud { fill: #2b2b4c; opacity: .9; }
   .clouds.front { z-index: 2; }
@@ -532,7 +532,7 @@
   .g-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(20,20,38,0.95)); }
   .g-shine { position: absolute; inset: 0; z-index: 1; background: linear-gradient(115deg, transparent 35%, rgba(255,251,234,0.35) 50%, transparent 65%); transform: translateX(-120%); }
   .gcard:hover .g-shine { transform: translateX(120%); transition: transform .9s ease; }
-  .ribbon { position: absolute; top: 14px; left: -4px; z-index: 2; padding: 6px 14px 6px 12px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  .ribbon { position: absolute; top: 14px; left: -4px; z-index: 2; padding: 6px 34px 6px 14px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; white-space: nowrap; text-transform: uppercase;
     background: linear-gradient(90deg, #f9e2af, #fab387); color: #2a1d0a; font-weight: 600; clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%); box-shadow: 0 8px 20px -6px rgba(249,226,175,.6); animation: ribbon 2.6s ease-in-out infinite; }
   @keyframes ribbon { 50% { transform: translateX(4px); } }
   .g-body { position: relative; z-index: 2; display: flex; gap: 14px; align-items: center; padding: 0 18px; margin-top: -30px; }
@@ -548,64 +548,47 @@
   .g-btn.discord:hover { background: #5865f2; transform: translateY(-2px); }
   .g-btn.roblox:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
 
-  /* ================= PRICES: the dark side ================= */
-  .abyss { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
-    background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(139,0,32,0.35), transparent 70%), radial-gradient(ellipse 60% 60% at 90% 100%, rgba(88,28,135,0.35), transparent 70%), #050308; }
-  #haki { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .flash { position: absolute; inset: 0; background: radial-gradient(circle at var(--fx, 50%) 0%, rgba(243,139,168,0.35), transparent 60%); opacity: 0; }
-  .flash.on { animation: flash .5s ease-out; }
-  @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
-  .embers i { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: #ff5c7a; box-shadow: 0 0 8px #ff5c7a; animation: rise linear infinite; }
-  @keyframes rise { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } to { transform: translate(var(--dx), -110vh); opacity: 0; } }
-  .page.dark { color: #eae6f2; }
-  .prices-hero { position: relative; z-index: 2; padding: 170px 0 30px; }
-  .prices-hero .page-title { color: #fff; position: relative; text-shadow: 0 0 30px rgba(255,40,80,.45); }
-  .glitch .lt { animation: jitter 4s steps(1) infinite; }
-  .glitch .lt:nth-child(2) { animation-delay: -1s; } .glitch .lt:nth-child(4) { animation-delay: -2.3s; } .glitch .lt:nth-child(6) { animation-delay: -3.1s; }
-  @keyframes jitter { 0%, 92%, 100% { text-shadow: 0 0 30px rgba(255,40,80,.45); } 93% { text-shadow: -4px 0 #ff2a55, 4px 0 #7c3aed; } 95% { text-shadow: 3px 0 #ff2a55, -3px 0 #7c3aed; } 97% { text-shadow: 0 0 30px rgba(255,40,80,.45); } }
-  .prices-hero .sub b { color: #ff8fa6; }
-  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
-  .chip { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,80,110,0.28); background: rgba(255,40,80,0.06); }
-  .chip.hot { border-color: rgba(255,80,110,0.7); color: #ffb3c2; }
-  .terms { display: inline-flex; align-items: center; gap: 16px; margin-top: 26px; padding: 14px 20px; border-radius: 16px; border: 1px solid rgba(255,60,90,0.55);
-    background: linear-gradient(90deg, rgba(255,40,80,0.16), rgba(124,58,237,0.1)); animation: alarm 2.4s ease-in-out infinite; transition: transform .4s cubic-bezier(.3,1.8,.4,1); }
-  .terms:hover { transform: scale(1.03) rotate(-.5deg); }
-  @keyframes alarm { 50% { box-shadow: 0 0 0 6px rgba(255,40,80,0.08), 0 0 40px rgba(255,40,80,0.25); } }
-  .terms .warn { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #ff2a55; color: #fff; font-family: var(--display); font-weight: 900; }
-  .terms small { display: block; font-family: var(--mono); font-size: 11px; color: #c9a9b5; margin-top: 2px; }
-  .price-list { position: relative; z-index: 2; padding: 30px 0 150px; }
-  .tiers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .tier { position: relative; padding: 22px 24px; border-radius: 20px; overflow: hidden; isolation: isolate;
-    background: linear-gradient(160deg, rgba(30,12,22,0.95), rgba(12,8,18,0.95)); border: 1px solid rgba(255,60,90,0.16);
-    transition: transform .45s cubic-bezier(.2,.8,.2,1), border-color .3s; }
-  .tier::before { content: ""; position: absolute; inset: -60%; z-index: -2; background: conic-gradient(from 0deg, transparent 0 70%, rgba(255,40,80,0.9) 80%, rgba(124,58,237,0.9) 90%, transparent 100%); opacity: 0; transition: opacity .4s; animation: spin 3.5s linear infinite; }
-  .tier::after { content: ""; position: absolute; inset: 1px; z-index: -1; border-radius: 19px; background: linear-gradient(160deg, #1d0b16, #0b0712); }
-  .tier:hover { transform: translateY(-6px); border-color: transparent; }
-  .tier:hover::before { opacity: 1; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .tier .num { font-family: var(--mono); font-size: 11px; color: #ff5c7a; letter-spacing: .2em; }
-  .tier h3 { margin: 6px 0 4px; font-family: var(--display); font-weight: 700; font-size: clamp(18px, 2vw, 22px); color: #fff; }
-  .tier .detail { margin: 0; font-size: 14px; color: #a99fb6; }
-  .tier .cost { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(255,60,90,0.25); flex-wrap: wrap; }
-  .tier .usd { font-family: var(--display); font-weight: 900; font-size: clamp(24px, 3vw, 34px); color: #fff; letter-spacing: -0.02em; text-shadow: 0 0 24px rgba(255,40,80,.35); }
-  .tier .usd small { font-family: var(--body); font-weight: 500; font-size: 13px; color: #a99fb6; letter-spacing: 0; text-shadow: none; }
-  .tier .rbx { font-family: var(--mono); font-size: 13px; color: #ffb3c2; padding: 5px 10px; border-radius: 999px; background: rgba(255,40,80,0.1); border: 1px solid rgba(255,60,90,0.3); }
-  .tier .note { margin: 10px 0 0; font-size: 12.5px; color: #ff8fa6; }
-  .tier.wide { grid-column: span 2; }
-  .tier.ultimate { padding: 34px 32px; background: radial-gradient(ellipse at 80% 0%, rgba(255,40,80,0.35), transparent 60%), linear-gradient(160deg, #2a0712, #0d0610); border-color: rgba(255,60,90,0.5); }
-  .tier.ultimate::after { background: radial-gradient(ellipse at 80% 0%, rgba(255,40,80,0.3), transparent 60%), linear-gradient(160deg, #24060f, #0b0510); }
-  .tier.ultimate::before { opacity: .55; }
-  .tier.ultimate h3 { font-size: clamp(24px, 3.4vw, 40px); }
-  .tier.ultimate .usd { font-size: clamp(34px, 5vw, 60px); }
-  .tier.ultimate .badge { position: absolute; top: 18px; right: 20px; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: #fff; padding: 5px 10px; border-radius: 999px; background: #ff2a55; animation: alarm 1.6s ease-in-out infinite; }
-  .tier.reveal { transform: translateY(30px) skewY(2deg); }
-  .tier.reveal.in { transform: none; }
-  .scale-bar { position: relative; height: 10px; margin-top: 18px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
-  .scale-bar i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #7c3aed, #ff2a55); transition: transform 1.6s cubic-bezier(.2,.8,.2,1) .3s; }
-  .tier.in .scale-bar i { transform: scaleX(1); }
-  .scale-labels { display: flex; justify-content: space-between; margin-top: 8px; font-family: var(--mono); font-size: 12px; color: #ffb3c2; }
-  body.on-prices .nav { background: rgba(10,4,10,0.9); border-color: rgba(255,60,90,0.2); }
-  body.on-prices #player { background: rgba(14,6,12,0.95); border-color: rgba(255,60,90,0.25); }
+  /* ================= PRICES: terminal ================= */
+  .term-page { position: relative; }
+  .term-page::before { content: ""; position: fixed; inset: 0; z-index: 1; background: radial-gradient(ellipse 80% 70% at 50% 40%, #121212, #000 75%); }
+  .crt { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+  .crt .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); animation: flick 5s steps(1) infinite; }
+  @keyframes flick { 0%, 100% { opacity: 1; } 47% { opacity: .75; } 48% { opacity: 1; } 81% { opacity: .85; } 82% { opacity: 1; } }
+  .crt .roll { position: absolute; left: 0; right: 0; height: 22vh; top: -22vh; background: linear-gradient(180deg, transparent, rgba(255,255,255,.04), transparent); animation: roll 7s linear infinite; }
+  @keyframes roll { to { transform: translateY(130vh); } }
+  .crt .vig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.75)); }
+  .term-wrap { position: relative; z-index: 2; padding: 112px clamp(16px, 4vw, 56px) 130px; max-width: 1500px; margin: 0 auto; }
+  .term-bar { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: #777; padding: 10px 14px; border: 1px solid #2a2a2a; border-bottom: 0; border-radius: 12px 12px 0 0; background: #0b0b0b; }
+  .term-bar .dots { display: flex; gap: 6px; } .term-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: #3a3a3a; }
+  .term-bar .dots i:first-child { background: #e5e5e5; }
+  .term-bar .tb-r { margin-left: auto; color: #555; }
+  .term { position: relative; font-family: var(--mono); font-size: clamp(13px, 1.85vw, 29px); line-height: 1.55; color: #8d8d8d; white-space: pre-wrap; word-break: normal;
+    padding: clamp(16px, 2.4vw, 34px); border: 1px solid #2a2a2a; border-radius: 0 0 12px 12px; background: rgba(5,5,5,.85); cursor: crosshair; text-shadow: 0 0 8px rgba(255,255,255,.12); user-select: none; }
+  .term .ln { min-height: 1.55em; }
+  .term .w { white-space: nowrap; }
+  .term .c { display: inline-block; visibility: hidden; will-change: transform; transform-origin: 50% 70%; }
+  .term .c.on { visibility: visible; animation: cIn .45s ease-out; }
+  @keyframes cIn { 0% { background: #fff; color: #000; text-shadow: none; } 60% { background: transparent; color: #fff; } }
+  .term .k { color: #fff; font-weight: 700; }
+  .term .p { color: #f2f2f2; text-shadow: 0 0 12px rgba(255,255,255,.45); }
+  .term .d { color: #4d4d4d; }
+  .term .x { color: #fff; background: #fff; color: #000; text-shadow: none; }
+  .term .hd { color: #d9d9d9; }
+  .term .pr { color: #5f5f5f; }
+  .term .c.lit { color: #fff; text-shadow: 0 0 14px #fff, 0 0 2px #fff; }
+  .term .c.gl { background: #fff; color: #000 !important; text-shadow: none; }
+  .term .ln.tear { animation: tear .22s steps(2) 1; }
+  @keyframes tear { 0% { transform: translateX(-14px); filter: blur(.6px); } 50% { transform: translateX(10px); } 100% { transform: none; } }
+  .term a.alert { color: inherit; text-decoration: none; display: inline-block; }
+  .term a.alert .c { color: #000; background: #fff; text-shadow: none; }
+  .term a.alert.blink .c { background: transparent; color: #fff; }
+  .term .cur { display: inline-block; width: .6em; height: 1.1em; vertical-align: -0.18em; background: #fff; animation: blink 1s steps(1) infinite; box-shadow: 0 0 12px #fff; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .term-hint { margin-top: 14px; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #4a4a4a; text-align: right; }
+  body.on-prices .nav { background: rgba(0,0,0,0.88); border-color: rgba(255,255,255,0.14); }
+  body.on-prices .nav .btn.primary { background: #fff; color: #000; }
+  body.on-prices .nav-links a.on { background: rgba(255,255,255,0.12); }
+  body.on-prices #player { background: rgba(8,8,8,0.95); border-color: rgba(255,255,255,0.16); }
 
   @media (max-width: 900px) {
     .contrib-grid { grid-template-columns: 1fr 1fr; }
@@ -631,7 +614,7 @@
     30% { translate: 5px -12px; rotate: .7deg; }
     65% { translate: -6px -5px; rotate: -.6deg; }
   }
-  .gcard:hover { animation-play-state: paused; }
+  .gcard:hover { animation-play-state: paused; transition: transform .07s linear, border-color .3s, box-shadow .4s; transition-delay: 0s !important; }
   .g-thumb { cursor: pointer; }
   .g-skin { position: absolute; inset: 0; z-index: 1; }
   .g-skin img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.2,.8,.2,1); }
@@ -934,13 +917,13 @@
     </div>
     <div class="beam"></div>
     <div class="clouds back">
-      <svg class="cloud c1" viewBox="0 0 400 140"><path d="M40 120h320a40 40 0 0 0 0-80 62 62 0 0 0-112-26A70 70 0 0 0 128 34a46 46 0 0 0-88 22 32 32 0 0 0 0 64Z"/></svg>
-      <svg class="cloud c2" viewBox="0 0 400 140"><path d="M30 120h330a36 36 0 0 0 0-72 56 56 0 0 0-104-18 64 64 0 0 0-116 14 40 40 0 0 0-110 44 16 16 0 0 0 0 32Z"/></svg>
+      <canvas class="cloud c1" width="40" height="14"></canvas>
+      <canvas class="cloud c2" width="40" height="14"></canvas>
     </div>
     <div class="clouds front">
-      <svg class="cloud c3" viewBox="0 0 400 140"><path d="M40 120h320a40 40 0 0 0 0-80 62 62 0 0 0-112-26A70 70 0 0 0 128 34a46 46 0 0 0-88 22 32 32 0 0 0 0 64Z"/></svg>
-      <svg class="cloud c4" viewBox="0 0 400 140"><path d="M30 120h330a36 36 0 0 0 0-72 56 56 0 0 0-104-18 64 64 0 0 0-116 14 40 40 0 0 0-110 44 16 16 0 0 0 0 32Z"/></svg>
-      <svg class="cloud c5" viewBox="0 0 400 140"><path d="M40 120h320a40 40 0 0 0 0-80 62 62 0 0 0-112-26A70 70 0 0 0 128 34a46 46 0 0 0-88 22 32 32 0 0 0 0 64Z"/></svg>
+      <canvas class="cloud c3" width="40" height="14"></canvas>
+      <canvas class="cloud c4" width="40" height="14"></canvas>
+      <canvas class="cloud c5" width="40" height="14"></canvas>
     </div>
     <div class="twinkles" id="twinkles"></div>
   </div>
@@ -953,7 +936,7 @@
       <div class="c-stats reveal">
         <div><b data-count="6">0</b><span>games</span></div>
         <div><b data-count="1269503" data-short="1">0</b><span>discord members</span></div>
-        <div><b data-count="1717836394" data-short="1">0</b><span>roblox visits</span></div>
+        <div><b data-count="1824836221" data-short="1">0</b><span>roblox visits</span></div>
       </div>
     </div>
   </section>
@@ -963,31 +946,12 @@
 </div>
 
 <!-- ================= PRICES PAGE ================= -->
-<div class="page dark" data-page="prices" hidden>
-  <div class="abyss" aria-hidden="true">
-    <canvas id="haki"></canvas>
-    <div class="embers" id="embers"></div>
-    <div class="flash" id="flash"></div>
-  </div>
-  <section class="prices-hero">
-    <div class="wrap">
-      <div class="kicker reveal">✦ &nbsp;commission rates</div>
-      <h1 class="tilt-text page-title glitch" data-text="Prices">Prices</h1>
-      <p class="sub reveal">I prefer <b>USD</b>, but if you can't do USD it's cool. Robux works too.</p>
-      <div class="chips reveal">
-        <span class="chip">All prices are negotiable</span>
-        <span class="chip">Cashapp (18-) · Robux</span>
-        <span class="chip hot">Advanced = 1.5× base price</span>
-      </div>
-      <a class="terms reveal" href="https://discord.gg/5urcht9wns" target="_blank" rel="noopener">
-        <span class="warn">!</span>
-        <span><b>Make sure you read my terms and conditions</b><small>They're pinned in my Discord before you order</small></span>
-        <span class="arrow">→</span>
-      </a>
-    </div>
-  </section>
-  <section class="price-list">
-    <div class="wrap"><div class="tiers" id="tiers"></div></div>
+<div class="page term-page" data-page="prices" hidden>
+  <div class="crt" aria-hidden="true"><div class="scan"></div><div class="roll"></div><div class="vig"></div></div>
+  <section class="term-wrap">
+    <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span>draco@dracoville: ~/commissions</span><span class="tb-r">prices.txt</span></div>
+    <div class="term" id="term" role="document" aria-label="Animation prices"></div>
+    <div class="term-hint">hover the text · click anywhere in it</div>
   </section>
 </div>
 </main>
@@ -1051,7 +1015,7 @@ const PORTFOLIO = {
     trailPush(mouse.x, mouse.y, now);
   }, { passive: true });
   document.addEventListener("pointerleave", () => (mouse.active = false));
-  document.addEventListener("mouseover", (e) => { mouse.hover = !!e.target.closest("a, button, .card, .poster, .draco span, .btn, .eraser, .pl-list li, .gcard, .tier, .lt, .chip, .terms"); });
+  document.addEventListener("mouseover", (e) => { mouse.hover = !!e.target.closest("a, button, .card, .poster, .draco span, .btn, .eraser, .pl-list li, .gcard, .lt"); });
   addEventListener("pointerdown", (e) => burst(e.clientX, e.clientY));
 
   /* =====================================================================
@@ -1967,8 +1931,8 @@ const PORTFOLIO = {
     { name: "Combat Warriors", key: "cw", invite: "combatwarriors", desc: "Roblox's chaotic weapon-combat battleground.", members: "588K", visits: "1.46B visits", place: 4282985734 },
     { name: "Anime Warriors III", key: "aw3", invite: "animewarriors3", desc: "Shibuya Incident: anime battles on Roblox.", members: "105K", visits: "95.7M visits", place: 18923620224 },
     { name: "Anime Final Quest", key: "afq", invite: "finalquest", desc: "Anime dungeon game by CELL GAMES.", members: "247K", visits: "159M visits", place: 100744519298647 },
-    { name: "GHOUL://RE", key: "ghoul", invite: "ghoulre", desc: "A Roblox Tokyo Ghoul PvP game.", members: "265K" },
-    { name: "Apocrypha", key: "apoc", invite: "apocrypha", desc: "Project PNEUMA.", members: "53K", ribbon: "My first commission" },
+    { name: "GHOUL://RE", key: "ghoul", invite: "ghoulre", desc: "A Roblox Tokyo Ghoul PvP game.", members: "265K", visits: "103M visits", place: 72368345999613 },
+    { name: "Apocrypha", key: "apoc", invite: "apocrypha", desc: "Project PNEUMA.", members: "53K", visits: "3.67M visits", ribbon: "My first commission" },
     { name: "Devout", key: "devout", invite: "devout", desc: "“If I cannot move hell, then I will bring down the heavens.”", members: "8.4K" },
   ];
   const cg = document.getElementById("contribGrid");
@@ -2049,31 +2013,6 @@ const PORTFOLIO = {
     requestAnimationFrame(step);
   }
 
-  const TIERS = [
-    { name: "Full Moveset", detail: "Walk, Run, Jump, Climb, Dash, etc.", usd: "$15 – $20", per: "each movement anim", rbx: "4.5k R$", note: "Advanced is 1.5× the original price. Extra add-ons are negotiated." },
-    { name: "M1s", detail: "Basic attack strings", usd: "$15", per: "each m1", rbx: "$20 with legs", note: "With legs it's $20." },
-    { name: "Idles", detail: "Regular loop", usd: "$30", rbx: "10k R$" },
-    { name: "Advanced Idles", detail: "More personality, more motion", usd: "$30 – $60", rbx: "20k R$" },
-    { name: "Spawn Animation", detail: "3 – 5 seconds", usd: "$100+", rbx: "30k – 60k+ R$" },
-    { name: "RPG / Basic BG Moves", detail: "Base moves", usd: "$20 – $120", rbx: "15k – 50k R$" },
-    { name: "BG Advanced Base Move", detail: "Battlegrounds-grade move", usd: "$300 – $500", rbx: "100k – 200k R$", wide: true },
-    { name: "Ultimate BG Moves / Awakening", detail: "The big one. Full cinematic ultimate or awakening.", usd: "$800 – $1.5k", rbx: "250k – 500k R$", ultimate: true },
-    { name: "Cutscenes", detail: "Priced by length", usd: "$200 – $600+", rbx: "Robux negotiable", scale: true },
-  ];
-  const tiersEl = document.getElementById("tiers");
-  TIERS.forEach((t, i) => {
-    const el = document.createElement("div");
-    el.className = `tier reveal${t.wide || t.ultimate || t.scale ? " wide" : ""}${t.ultimate ? " ultimate" : ""}`;
-    el.innerHTML = `${t.ultimate ? '<span class="badge">AWAKENING</span>' : ""}
-      <span class="num">${String(i + 1).padStart(2, "0")}</span>
-      <h3>${t.name}</h3><p class="detail">${t.detail}</p>
-      ${t.scale ? '<div class="scale-bar"><i></i></div><div class="scale-labels"><span>10s = $200</span><span>30s = $600+</span></div>' : ""}
-      <div class="cost"><span class="usd" data-scramble="${t.usd}">${t.usd}${t.per ? ` <small>/ ${t.per}</small>` : ""}</span><span class="rbx">${t.rbx}</span></div>
-      ${t.note ? `<p class="note">${t.note}</p>` : ""}`;
-    el.style.transitionDelay = (i % 2) * 80 + "ms";
-    tiersEl.appendChild(el);
-  });
-
   /* ---------------- tilting letters ---------------- */
   const tiltLetters = [];
   document.querySelectorAll(".tilt-text").forEach((h) => {
@@ -2115,77 +2054,151 @@ const PORTFOLIO = {
   }, 3200);
   const moon = document.getElementById("moon");
 
-  /* ---------------- haki lightning (prices) ---------------- */
-  const haki = document.getElementById("haki"), hx = haki.getContext("2d");
-  const flashEl = document.getElementById("flash");
-  let bolts = [], nextBolt = 1;
-  function sizeHaki() { haki.width = innerWidth; haki.height = innerHeight; }
-  addEventListener("resize", () => { if (currentPage === "prices") sizeHaki(); });
-  function makeBolt(x0, y0, x1, y1, depth) {
-    const pts = [[x0, y0]];
-    const n = 14;
-    for (let i = 1; i < n; i++) {
-      const t = i / n;
-      pts.push([lerp(x0, x1, t) + (Math.random() - 0.5) * 80 * (1 - t * 0.5), lerp(y0, y1, t) + (Math.random() - 0.5) * 20]);
+  /* ---------------- pixel clouds, drawn chunky like the home sky ---------------- */
+  document.querySelectorAll("canvas.cloud").forEach((cv, ci) => {
+    const W = cv.width, H = cv.height, g = cv.getContext("2d"), img = g.createImageData(W, H);
+    const front = !!cv.closest(".clouds.front");
+    const blobs = [];
+    for (let i = 0; i < 5; i++) blobs.push([5 + i * 7.2 + (hash(ci, i) - 0.5) * 3, 8.5 - hash(ci, i + 9) * 3.2, 3.2 + hash(ci, i + 17) * 2.6]);
+    const inside = (x, y) => {
+      if (y > 12.5) return false;
+      if (y >= 8.5 && x >= 3 && x <= W - 4) return true;
+      return blobs.some(([cx, cy, r]) => (x - cx) ** 2 + ((y - cy) * 1.15) ** 2 <= r * r);
+    };
+    const base = front ? [43, 43, 76] : [29, 29, 54], dark = front ? [30, 30, 56] : [21, 21, 40], rim = [249, 226, 175];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const px = x + 0.5, py = y + 0.5;
+      if (!inside(px, py)) continue;
+      let c = base, a = 255;
+      const above = inside(px, py - 1), above2 = inside(px, py - 2), below = inside(px, py + 1);
+      if (!above) c = rim, a = front ? 150 : 95;                                 // moonlit edge
+      else if (!above2 && (x + y) % 2 === 0) c = [Math.round((base[0] + rim[0]) / 3.2), Math.round((base[1] + rim[1]) / 3.2), Math.round((base[2] + rim[2]) / 3.6)]; // dithered glow
+      else if (!below || (y >= 11 && (x + y) % 2 === 0)) c = dark;                // shadowed belly
+      const o = (y * W + x) * 4;
+      img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = a;
     }
-    pts.push([x1, y1]);
-    const b = { pts, life: 1, w: depth ? 1.2 : 2.6, kids: [] };
-    if (!depth) for (let k = 0; k < 3; k++) {
-      const p = pts[3 + ((Math.random() * (n - 5)) | 0)];
-      b.kids.push(makeBolt(p[0], p[1], p[0] + (Math.random() - 0.5) * 300, p[1] + 80 + Math.random() * 200, 1));
+    g.putImageData(img, 0, 0);
+  });
+
+  /* ---------------- PRICES: terminal that types itself out ---------------- */
+  const PRICE_LINES = [
+    "ANIMATION < I PREFER USD, if you can't do usd it's cool",
+    "",
+    "[Full Moveset] (Walk, Run, Jump, Climb, Dash, Etc.) ; 4.5k / $15 - $20 each movement anim, advanced is 1.5x the original price but !! for extra addons will be negotiated. !!",
+    "",
+    "[M1s] ; $15 each m1, with legs its $20",
+    "",
+    "[Idles] (regular loop) ; 10k / $30",
+    "",
+    "[Advanced Idles] ; 20k / $30 - 60",
+    "",
+    "[Spawn Animation] 30k - 60k+ / $100+ || 3 - 5 seconds",
+    "",
+    "[Rpg / Basic Bg Moves Base Moves] 15k - 50k / $20 - $120",
+    "",
+    "[BG Advanced Base Move] ; 100k - 200k /  $300 - $500",
+    "",
+    "[Ultimate Bg Moves / Awakening] 250k - 500k / $800 - $1.5k",
+    "",
+    "Cutscenes: 10s = 200 to 30s = 600+",
+    "all of these prices are negotiable. || Cashapp (18-), Robux.",
+    "",
+    "MAKE SURE U READ MY TERMS AND CONDITIONS ABOVE",
+  ];
+  const term = document.getElementById("term");
+  const tChars = [], tLines = [];
+  const TOKEN = /(\[[^\]]*\])|((?<![\w])\$?\d[\d.,]*[kxs]?\+?)|(!!)|(\|\||<|\/|;)/g;
+  function addLine(text, opts = {}) {
+    const ln = document.createElement("div"); ln.className = "ln";
+    let host = ln;
+    if (opts.prompt) { const pr = document.createElement("span"); pr.className = "pr"; ln.appendChild(pr); host = pr; }
+    if (opts.link) { const a = document.createElement("a"); a.className = "alert"; a.href = opts.link; a.target = "_blank"; a.rel = "noopener"; ln.appendChild(a); host = a; }
+    // classify every character
+    const cls = new Array(text.length).fill(opts.cls || "");
+    if (!opts.cls) { let m; TOKEN.lastIndex = 0; while ((m = TOKEN.exec(text))) { const c = m[1] ? "k" : m[2] ? "p" : m[3] ? "x" : "d"; for (let j = m.index; j < m.index + m[0].length; j++) cls[j] = c; } }
+    let word = null;
+    [...text].forEach((ch, j) => {
+      if (ch === " ") { word = null; host.appendChild(document.createTextNode(" ")); return; }
+      if (!word) { word = document.createElement("span"); word.className = "w"; host.appendChild(word); }
+      const c = document.createElement("span");
+      c.className = "c" + (cls[j] ? " " + cls[j] : "");
+      c.textContent = ch;
+      word.appendChild(c);
+      tChars.push({ el: c, ch, ox: 0, oy: 0, r: 0, y: 0, x: 0, s: 1, lit: false });
+    });
+    term.appendChild(ln); tLines.push(ln);
+    return ln;
+  }
+  addLine("draco@dracoville:~$ cat prices.txt", { cls: "pr" });
+  addLine("");
+  PRICE_LINES.forEach((t, i) => addLine(t, i === 0 ? { cls: "hd" } : t.startsWith("MAKE SURE") ? { link: "https://discord.gg/5urcht9wns" } : {}));
+  addLine("");
+  const lastLn = addLine("draco@dracoville:~$ ", { cls: "pr" });
+  const termCur = document.createElement("span"); termCur.className = "cur"; lastLn.appendChild(termCur);
+  const alertLink = term.querySelector("a.alert");
+  setInterval(() => { if (currentPage === "prices") alertLink.classList.toggle("blink"); }, 650);
+
+  let typed = 0, typeT0 = 0, termOffsetsOk = false;
+  const waves = [];
+  function termEnter() {
+    tChars.forEach((c) => c.el.classList.remove("on"));
+    typed = 0; typeT0 = performance.now(); termOffsetsOk = false;
+  }
+  function measureTerm() {
+    for (const c of tChars) { c.el.style.transform = ""; c.ox = c.el.offsetLeft + c.el.offsetWidth / 2; c.oy = c.el.offsetTop + c.el.offsetHeight / 2; c.r = c.y = c.x = 0; c.s = 1; }
+    termOffsetsOk = true;
+  }
+  addEventListener("resize", () => (termOffsetsOk = false));
+  document.fonts && document.fonts.ready.then(() => (termOffsetsOk = false));
+  term.addEventListener("pointerdown", (e) => {
+    const b = term.getBoundingClientRect();
+    waves.push({ x: e.clientX - b.left, y: e.clientY - b.top, t0: performance.now() });
+  });
+  const GLYPHS = "01#$%&*+=<>/\\|{}[]?!";
+  setInterval(() => {
+    if (currentPage !== "prices" || typed < tChars.length || document.hidden) return;
+    for (let n = 0; n < 2; n++) {
+      const c = tChars[(Math.random() * tChars.length) | 0];
+      if (c.el.closest("a.alert")) continue;
+      c.el.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0]; c.el.classList.add("gl");
+      setTimeout(() => { c.el.textContent = c.ch; c.el.classList.remove("gl"); }, 60 + Math.random() * 120);
     }
-    return b;
-  }
-  function strike(x) {
-    const W2 = haki.width, H2 = haki.height;
-    x = x ?? Math.random() * W2;
-    bolts.push(makeBolt(x, -10, x + (Math.random() - 0.5) * 400, H2 * (0.4 + Math.random() * 0.5), 0));
-    flashEl.style.setProperty("--fx", (x / W2) * 100 + "%");
-    flashEl.classList.remove("on"); void flashEl.offsetWidth; flashEl.classList.add("on");
-  }
-  function drawBolt(b) {
-    hx.globalAlpha = b.life;
-    hx.beginPath(); b.pts.forEach((p, i) => (i ? hx.lineTo(p[0], p[1]) : hx.moveTo(p[0], p[1])));
-    hx.strokeStyle = "rgba(255,60,100,0.5)"; hx.lineWidth = b.w * 5; hx.stroke();
-    hx.strokeStyle = "#1a0006"; hx.lineWidth = b.w * 2.2; hx.stroke();
-    hx.strokeStyle = "#ffd6df"; hx.lineWidth = b.w * 0.6; hx.stroke();
-    b.kids.forEach((k) => { k.life = b.life; drawBolt(k); });
-  }
-  function drawHaki(dt) {
-    hx.clearRect(0, 0, haki.width, haki.height);
-    nextBolt -= dt;
-    if (nextBolt <= 0) { strike(); nextBolt = 1.6 + Math.random() * 3.2; }
-    for (let i = bolts.length - 1; i >= 0; i--) {
-      const b = bolts[i]; b.life -= dt * 2.2;
-      if (b.life <= 0) { bolts.splice(i, 1); continue; }
-      drawBolt(b);
+    if (Math.random() < 0.06) { const l = tLines[(Math.random() * tLines.length) | 0]; l.classList.remove("tear"); void l.offsetWidth; l.classList.add("tear"); }
+  }, 110);
+  function updateTerm(now) {
+    if (!termOffsetsOk) measureTerm();
+    // type it out
+    if (typed < tChars.length) {
+      const want = Math.min(tChars.length, Math.floor((now - typeT0) / 1000 * 950));
+      for (; typed < want; typed++) tChars[typed].el.classList.add("on");
     }
-    hx.globalAlpha = 1;
+    const b = term.getBoundingClientRect();
+    const mx = mouse.x - b.left, my = mouse.y - b.top;
+    const near = mouse.active && mx > -150 && my > -150 && mx < b.width + 150 && my < b.height + 150;
+    for (let i = waves.length - 1; i >= 0; i--) if (now - waves[i].t0 > 1400) waves.splice(i, 1);
+    if (!near && !waves.length && !tChars.some((c) => c.moving)) return;
+    for (const c of tChars) {
+      let tr = 0, ty = 0, tx = 0, ts = 1, lit = false;
+      if (near) {
+        const dx = mx - c.ox, dy = my - c.oy, d2 = dx * dx + dy * dy;
+        if (d2 < 150 * 150) {
+          const inf = Math.exp(-d2 / (2 * 55 * 55));
+          tr = clamp(-dx * 0.55, -38, 38) * inf; ty = -20 * inf; ts = 1 + 0.55 * inf; lit = inf > 0.3;
+        }
+      }
+      for (const w of waves) {
+        const t = now - w.t0, dx = c.ox - w.x, dy = c.oy - w.y, d = Math.hypot(dx, dy) || 1;
+        const band = Math.exp(-(((d - t * 1.3) / 38) ** 2)) * Math.exp(-t / 650);
+        if (band > 0.01) { tx += (dx / d) * 22 * band; ty += (dy / d) * 22 * band - 6 * band; tr += ((c.ox * 7) % 2 > 1 ? 1 : -1) * 30 * band; ts += 0.4 * band; lit = lit || band > 0.35; }
+      }
+      const k = 0.32;
+      c.r += (tr - c.r) * k; c.y += (ty - c.y) * k; c.x += (tx - c.x) * k; c.s += (ts - c.s) * k;
+      const moving = Math.abs(c.r) > 0.05 || Math.abs(c.y) > 0.05 || Math.abs(c.x) > 0.05 || Math.abs(c.s - 1) > 0.002;
+      if (moving || c.moving) c.el.style.transform = moving ? `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) rotate(${c.r.toFixed(1)}deg) scale(${c.s.toFixed(3)})` : "";
+      c.moving = moving;
+      if (lit !== c.lit) { c.lit = lit; c.el.classList.toggle("lit", lit); }
+    }
   }
-  tiersEl.addEventListener("mouseenter", (e) => { const u = e.target.closest?.(".tier.ultimate"); if (u) strike(u.getBoundingClientRect().left + u.offsetWidth / 2); }, true);
-  const emb = document.getElementById("embers");
-  for (let i = 0; i < 26; i++) {
-    const e = document.createElement("i");
-    e.style.left = (hash(i, 7) * 100) + "%";
-    e.style.setProperty("--dx", ((hash(i, 8) - 0.5) * 160) + "px");
-    e.style.animationDuration = (7 + hash(i, 9) * 9) + "s"; e.style.animationDelay = (-hash(i, 10) * 14) + "s";
-    if (i % 3 === 0) e.style.background = e.style.boxShadow = "#a855f7";
-    emb.appendChild(e);
-  }
-  // prices count/scramble in when a tier appears
-  const SCR = "$0123456789k+–";
-  function scramble(el) {
-    const target = el.dataset.scramble, small = el.querySelector("small")?.outerHTML || "";
-    let f = 0;
-    const id = setInterval(() => {
-      f++;
-      const out = [...target].map((c, i) => (c === " " || i < f / 2 ? c : SCR[(Math.random() * SCR.length) | 0])).join("");
-      el.innerHTML = out + (small ? " " + small : "");
-      if (f / 2 >= target.length) clearInterval(id);
-    }, 35);
-  }
-  new MutationObserver((ms) => ms.forEach((m) => { if (m.target.classList.contains("in") && !m.target._scr) { m.target._scr = 1; scramble(m.target.querySelector(".usd")); } }))
-    .observe(tiersEl, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
   /* =====================================================================
      ROUTER — Home / Contributions / Prices with smooth transitions
@@ -2198,7 +2211,7 @@ const PORTFOLIO = {
     pages.forEach((p) => (p.hidden = p.dataset.page !== name));
     document.body.classList.toggle("on-prices", name === "prices");
     document.querySelectorAll(".nav-links a").forEach((a) => a.classList.toggle("on", routeOf(a.getAttribute("href")) === name && a.getAttribute("href").startsWith("#/") || (name === "home" && a.getAttribute("href") === "#/")));
-    if (name === "prices") sizeHaki();
+    if (name === "prices") termEnter();
     // reveal-on-scroll items on the new page
     requestAnimationFrame(() => pages.find((p) => p.dataset.page === name).querySelectorAll(".reveal:not(.in), .slash:not(.in)").forEach((el) => { io.unobserve(el); io.observe(el); }));
   }
@@ -2238,7 +2251,7 @@ const PORTFOLIO = {
     if (onHome) { drawField(reduce ? 0 : t, dt); updateHuds(); }
     drawFx(t, dt, now);
     updateTilt();
-    if (onPrices && !reduce) drawHaki(dt);
+    if (onPrices) updateTerm(now);
     if (currentPage === "contributions") moon.style.transform = `translate(${(mouse.x / innerWidth - 0.5) * -36}px, ${(mouse.y / innerHeight - 0.5) * -24}px)`;
     updateProgress();
     requestAnimationFrame(frame);
