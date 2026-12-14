@@ -584,7 +584,42 @@
   .term a.alert.blink .c { background: transparent; color: #fff; }
   .term .cur { display: inline-block; width: .6em; height: 1.1em; vertical-align: -0.18em; background: #fff; animation: blink 1s steps(1) infinite; box-shadow: 0 0 12px #fff; }
   @keyframes blink { 50% { opacity: 0; } }
+  #skyfx { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
   #catfx { position: fixed; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+  .tc-btn { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 16px; padding: 14px 18px; font-family: var(--mono); font-size: 14px; letter-spacing: .18em; color: #fff;
+    background: #050505; border: 1px solid #3a3a3a; border-radius: 12px; position: relative; overflow: hidden; transition: border-color .3s, box-shadow .3s, transform .3s; }
+  .tc-btn::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.14) 50%, transparent 70%); transform: translateX(-100%); animation: tcSheen 3.2s ease-in-out infinite; }
+  @keyframes tcSheen { 60%, 100% { transform: translateX(100%); } }
+  .tc-btn i { margin-left: auto; font-style: normal; font-size: 11px; letter-spacing: .14em; color: #666; text-transform: uppercase; }
+  .tc-btn .tc-spark { display: inline-block; animation: tcSpin 4s linear infinite; text-shadow: 0 0 12px #fff; }
+  @keyframes tcSpin { to { transform: rotate(360deg); } }
+  .tc-btn:hover { border-color: #fff; box-shadow: 0 0 30px -6px rgba(255,255,255,.45); transform: translateY(-2px); }
+  .tc { position: fixed; inset: 0; z-index: 56; background: #000; display: grid; place-items: center; overflow: auto; padding: 40px 16px;
+    clip-path: circle(0px at var(--ox, 50%) var(--oy, 50%)); transition: clip-path 1.1s cubic-bezier(.7,0,.2,1); }
+  .tc[hidden] { display: none; }
+  .tc.open { clip-path: circle(150vmax at var(--ox, 50%) var(--oy, 50%)); }
+  #tcCanvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #tcBurst { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 58; pointer-events: none; }
+  .tc-card { position: relative; z-index: 1; width: min(760px, 94vw); padding: clamp(22px, 4vw, 40px); border: 1px solid rgba(255,255,255,.16); border-radius: 18px;
+    background: rgba(4,4,12,.62); box-shadow: 0 0 90px -20px rgba(170,150,255,.45), inset 0 0 40px rgba(255,255,255,.03); font-family: var(--mono); color: #e6e6e6;
+    opacity: 0; transform: translateY(26px) scale(.95); transition: opacity .7s, transform .8s cubic-bezier(.2,1.2,.3,1); }
+  .tc.show .tc-card { opacity: 1; transform: none; }
+  .tc-k { font-size: 12px; color: #777; letter-spacing: .06em; }
+  .tc-head h2 { margin: 10px 0 4px; font-family: var(--mono); font-size: clamp(26px, 4.4vw, 44px); letter-spacing: .04em; color: #fff; text-shadow: 0 0 24px rgba(200,190,255,.6), 2px 2px 0 #333, 4px 4px 0 #1a1a1a; }
+  .tc-head p { margin: 0 0 22px; color: #888; font-size: 13px; }
+  .tc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .tc-list li { display: flex; gap: 18px; padding: 16px 18px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(255,255,255,.025);
+    opacity: 0; transform: translateX(-24px); transition: opacity .6s, transform .7s cubic-bezier(.2,1.2,.3,1), border-color .3s; transition-delay: calc(.25s + var(--i) * .18s); }
+  .tc.show .tc-list li { opacity: 1; transform: none; }
+  .tc-list li:hover { border-color: rgba(255,255,255,.4); }
+  .tc-list b { font-size: 28px; line-height: 1; color: #fff; text-shadow: 0 0 14px rgba(255,255,255,.6); }
+  .tc-list h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+  .tc-list p { margin: 0; font-size: 13.5px; line-height: 1.65; color: #bdbdbd; }
+  .tc-list em { font-style: normal; color: #fff; border-bottom: 1px solid #fff; }
+  .tc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+  .tc-more { color: #9a9a9a; font-size: 12px; text-decoration: none; letter-spacing: .08em; } .tc-more:hover { color: #fff; }
+  .tc-close { font-family: var(--mono); font-size: 13px; letter-spacing: .16em; color: #000; background: #fff; border: 0; border-radius: 8px; padding: 10px 18px; }
+  .tc-close:hover { box-shadow: 0 0 24px rgba(255,255,255,.6); }
   .term-hint { margin-top: 14px; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #4a4a4a; text-align: right; }
   body.on-prices .nav { background: rgba(0,0,0,0.88); border-color: rgba(255,255,255,0.14); }
   body.on-prices .nav .btn.primary { background: #fff; color: #000; }
@@ -991,12 +1026,14 @@
 
 <!-- ================= PRICES PAGE ================= -->
 <div class="page term-page" data-page="prices" hidden>
+  <canvas id="skyfx" aria-hidden="true"></canvas>
   <canvas id="catfx" aria-hidden="true"></canvas>
   <div class="crt" aria-hidden="true"><div class="scan"></div><div class="roll"></div><div class="vig"></div></div>
   <section class="term-wrap">
+    <button class="tc-btn" id="tcOpen" type="button"><span class="tc-spark" aria-hidden="true">✦</span><span class="tc-lbl">TERMS &amp; CONDITIONS</span><i>read before you pay · click to open</i></button>
     <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span>draco@dracoville: ~/commissions</span><span class="tb-r">prices.txt</span></div>
     <div class="term" id="term" role="document" aria-label="Animation prices"></div>
-    <div class="term-hint">hover the text · click anywhere in it</div>
+    <div class="term-hint">hover the text · click anywhere in it · hold the mouse down for the cat</div>
   </section>
 </div>
 </main>
@@ -1009,6 +1046,19 @@
   </div>
 </footer>
 
+<div class="tc" id="tc" hidden role="dialog" aria-modal="true" aria-label="Terms and conditions">
+  <canvas id="tcCanvas" aria-hidden="true"></canvas>
+  <div class="tc-card">
+    <div class="tc-head"><span class="tc-k">draco@dracoville:~$ cat terms.txt</span><h2>Terms &amp; Conditions</h2><p>please read these before you pay</p></div>
+    <ol class="tc-list">
+      <li style="--i:0"><b>01</b><div><h3>No refunds</h3><p>Once you've paid, that payment is final. If you decide to back out of the animations afterwards, please don't message me asking for it back.</p></div></li>
+      <li style="--i:1"><b>02</b><div><h3>Full set or nothing</h3><p>If your animations are already done, I don't take payment for only some of them. You either pay for the full set, or the animations get sold elsewhere. Not trying to waste anyone's time.</p></div></li>
+      <li style="--i:2"><b>03</b><div><h3>Percentage deals</h3><p>If I'm working for a % and you take me off the game, I get compensated for <em>all</em> the animations I made. No picking and choosing.</p></div></li>
+    </ol>
+    <div class="tc-foot"><a class="tc-more" href="https://discord.gg/5urcht9wns" target="_blank" rel="noopener">questions? ask on discord ↗</a><button class="tc-close" type="button">close ✕</button></div>
+  </div>
+</div>
+<canvas id="tcBurst" hidden aria-hidden="true"></canvas>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Animation player">
   <button class="btn small close" type="button" id="lbClose">Close ✕</button>
   <video id="lbVideo" controls playsinline loop></video>
@@ -1060,7 +1110,7 @@ const PORTFOLIO = {
     trailPush(mouse.x, mouse.y, now);
   }, { passive: true });
   document.addEventListener("pointerleave", () => (mouse.active = false));
-  document.addEventListener("mouseover", (e) => { mouse.hover = !!e.target.closest("a, button, .card, .poster, .draco span, .btn, .eraser, .pl-list li, .gcard, .lt"); });
+  document.addEventListener("mouseover", (e) => { mouse.hover = !!e.target.closest("a, button, .card, .poster, .draco span, .btn, .eraser, .pl-list li, .gcard, .lt, .term .w"); });
   addEventListener("pointerdown", (e) => burst(e.clientX, e.clientY));
 
   /* =====================================================================
@@ -2289,40 +2339,51 @@ const PORTFOLIO = {
   }
 
 
-  /* ---------------- PRICES: a shooting star with a cat chasing it ---------------- */
+  /* ---------------- PRICES: a shooting star with a pixel cat chasing it (seen from above) ---------------- */
   const catCv = document.getElementById("catfx"), cx2 = catCv.getContext("2d");
-  const CAT_A = [
-    "..........#...#",
-    "..........##.##",
-    "#.........#####",
-    ".#........#o#o#",
-    ".#........#####",
-    "..##########.#.",
-    "..###########..",
-    "..##########...",
-    "..#.#.....#.#..",
-    ".#...#...#...#.",
-  ];
-  const CAT_B = CAT_A.slice(0, 8).concat(["...##....##....", "...#.#...#.#..."]);
-  const CAT_SIT = CAT_A.slice(0, 7).concat(["..#########....", "..#.#....#.#...", "..............."]);
-  const PX = 4;
-  function spriteCanvas(rows) {
-    const c = document.createElement("canvas"); c.width = rows[0].length * PX + 2; c.height = rows.length * PX + 2;
-    const g = c.getContext("2d");
-    rows.forEach((r, y) => [...r].forEach((ch, x) => {
-      if (ch === "#") { g.fillStyle = "#f2f2f2"; g.fillRect(1 + x * PX, 1 + y * PX, PX, PX); }
-      if (ch === "o") { g.fillStyle = "#000"; g.fillRect(1 + x * PX, 1 + y * PX, PX, PX); }
-    }));
-    return c;
-  }
-  const catFrames = [spriteCanvas(CAT_A), spriteCanvas(CAT_B), spriteCanvas(CAT_SIT)];
-  const star = { x: innerWidth * 0.7, y: innerHeight * 0.3, vx: 0, vy: 0, trail: [] };
-  const cat = { x: innerWidth * 0.3, y: innerHeight * 0.6, vx: 0, vy: 0, dist: 0, face: 1 };
-  let inWin = true, lastMove = 0, catT = 0;
-  addEventListener("pointermove", () => { inWin = true; lastMove = performance.now(); }, { passive: true });
+  const skyCv = document.getElementById("skyfx"), sk = skyCv.getContext("2d");
+  const star = { x: innerWidth * 0.7, y: innerHeight * 0.3, vx: 0, vy: 0, trail: [], th: 0, r: 0, w: 0, m: 0, orb: false, fling: 0 };
+  const cat = { x: innerWidth * 0.3, y: innerHeight * 0.6, vx: 0, vy: 0, head: 0, phase: 0, th: 0, r: 0, w: 0, m: 0, prints: [], lastLeg: [0, 0, 0, 0],
+    orb: false, state: "run", st: 0, roll: 0, vroll: 0 };
+  const catDust = [];
+  let inWin = true, lastMove = 0, catT = 0, mSpeed = 0, lastPX = 0, lastPY = 0, lastPT = 0, capCur = 300, holding = false;
+  addEventListener("pointermove", (e) => {
+    const now = performance.now();
+    if (lastPT) {
+      const dtm = Math.max(8, now - lastPT);
+      const inst = Math.hypot(e.clientX - lastPX, e.clientY - lastPY) / dtm * 1000;
+      mSpeed = mSpeed * 0.75 + Math.min(inst, 4000) * 0.25;
+    }
+    lastPX = e.clientX; lastPY = e.clientY; lastPT = now;
+    inWin = true; lastMove = now;
+  }, { passive: true });
   document.documentElement.addEventListener("mouseleave", () => (inWin = false));
-  addEventListener("blur", () => (inWin = false));
-  function sizeCat() { catCv.width = innerWidth; catCv.height = innerHeight; }
+  // hold the mouse: the cat sprints, catches the star and keeps it. let go: it trips.
+  addEventListener("pointerdown", (e) => {
+    if (currentPage !== "prices" || e.button !== 0 || e.target.closest("#tc, .tc-btn, a, button")) return;
+    holding = true;
+  });
+  function release() {
+    if (!holding) return;
+    holding = false;
+    if (cat.state === "hold") {
+      cat.state = "trip"; cat.st = 0;
+      const c = Math.cos(cat.head), s = Math.sin(cat.head), sp = Math.max(320, Math.hypot(cat.vx, cat.vy));
+      cat.vx = c * sp; cat.vy = s * sp; cat.vroll = (Math.random() < 0.5 ? -1 : 1) * 16;
+      // the star pops loose and shoots off
+      const a = cat.head + (Math.random() - 0.5) * 1.4;
+      star.vx = Math.cos(a) * 1100; star.vy = Math.sin(a) * 1100; star.fling = 0.55;
+      puff(cat.x, cat.y, 14);
+    }
+  }
+  addEventListener("pointerup", release);
+  addEventListener("pointercancel", release);
+  addEventListener("blur", () => { inWin = false; release(); });
+  function puff(x, y, n) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 40 + Math.random() * 160; catDust.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.4 + Math.random() * 0.5, s: Math.random() < 0.5 ? 3 : 6 }); }
+  }
+
+  function sizeCat() { catCv.width = skyCv.width = innerWidth; catCv.height = skyCv.height = innerHeight; }
   addEventListener("resize", () => { if (currentPage === "prices") sizeCat(); });
   function steer(o, tx, ty, maxV, k, grip, dt) {
     let dvx = (tx - o.x) * k, dvy = (ty - o.y) * k;
@@ -2330,6 +2391,27 @@ const PORTFOLIO = {
     o.vx += (dvx - o.vx) * grip; o.vy += (dvy - o.vy) * grip;
     o.x += o.vx * dt; o.y += o.vy * dt;
   }
+  // start orbiting from exactly where it is and the way it's already moving, so it curves in smoothly
+  function enterOrbit(o, dirHint) {
+    const rx = o.x - mouse.x, ry = o.y - mouse.y;
+    o.r = Math.max(30, Math.hypot(rx, ry)); o.th = Math.atan2(ry, rx);
+    o.w = (rx * o.vy - ry * o.vx) / (o.r * o.r);              // current angular speed around the mouse
+    if (dirHint) o.dir = dirHint; else o.dir = o.w >= 0 ? 1 : -1;
+    o.m = 0;
+  }
+  function orbitStep(o, baseR, speed, shape, dt, t) {
+    const wTarget = o.dir * speed / baseR;
+    o.w += (wTarget - o.w) * Math.min(1, dt * 1.8);           // eases into its direction instead of snapping
+    o.th += o.w * dt;
+    o.r += (baseR - o.r) * Math.min(1, dt * 1.6);
+    o.m = Math.min(1, o.m + dt * 0.8);                         // the loop's wobble fades in
+    const rr = o.r * (1 + o.m * shape(o.th, t));
+    const nx = mouse.x + Math.cos(o.th) * rr, ny = mouse.y + Math.sin(o.th) * rr * (1 - 0.18 * o.m);
+    o.vx = (nx - o.x) / Math.max(dt, 1e-3); o.vy = (ny - o.y) / Math.max(dt, 1e-3);
+    o.x = nx; o.y = ny;
+  }
+  const PX = 3;                                                  // size of one "pixel"
+  const snap = (v) => Math.round(v / PX) * PX;
   function drawStar(x, y, r, rot) {
     cx2.save(); cx2.translate(x, y); cx2.rotate(rot);
     cx2.beginPath();
@@ -2337,44 +2419,249 @@ const PORTFOLIO = {
     cx2.closePath(); cx2.fillStyle = "#fff"; cx2.shadowColor = "#fff"; cx2.shadowBlur = 16; cx2.fill();
     cx2.restore();
   }
+  function pixStar(x, y, s, a) {                                 // tiny pixel "+" star
+    cx2.fillStyle = `rgba(255,255,255,${a})`;
+    x = snap(x); y = snap(y);
+    cx2.fillRect(x - s * PX, y, (s * 2 + 1) * PX, PX); cx2.fillRect(x, y - s * PX, PX, (s * 2 + 1) * PX);
+  }
+
+  /* --- the cat, top-down pixel art: legs move in a real walk / trot / gallop --- */
+  const GAITS = {
+    walk:   { stride: 24, legs: [0.25, 0.75, 0, 0.5], amp: 5, stretch: 0 },     // FL, FR, BL, BR
+    trot:   { stride: 32, legs: [0, 0.5, 0.5, 0], amp: 7, stretch: 0.03 },
+    gallop: { stride: 52, legs: [0, 0.12, 0.5, 0.62], amp: 10, stretch: 0.13 },
+  };
+  const HIPS = [[11, -6.5], [11, 6.5], [-11, -6.5], [-11, 6.5]];
+  // drawn small, then snapped to a 4-grey palette and scaled up with hard edges
+  const PS = 52, pcv = document.createElement("canvas"); pcv.width = pcv.height = PS;
+  const pc = pcv.getContext("2d", { willReadFrequently: true });
+  const PAL4 = [[255, 255, 255], [196, 196, 196], [138, 138, 138], [78, 78, 78]];
+  function drawCat(now, gaitName, speed, o = {}) {
+    const g = GAITS[gaitName], ph = cat.phase, moving = speed > 12 && !o.sprawl;
+    const st = 1 + (moving ? g.stretch * Math.sin(ph * Math.PI * 2) : 0);
+    const k = 1.35 / PX;
+    pc.clearRect(0, 0, PS, PS);
+    pc.save();
+    pc.translate(PS / 2, PS / 2); pc.rotate(cat.head + (o.roll || 0)); pc.scale(k * (o.flip ?? 1), k);
+    pc.lineCap = "round";
+    // tail
+    const sway = o.sprawl ? 0.2 : Math.sin(now / (gaitName === "walk" ? 380 : 220)) * (gaitName === "gallop" ? 0.35 : 1);
+    pc.strokeStyle = "#d8d8d8"; pc.lineWidth = 4.6;
+    pc.beginPath(); pc.moveTo(-15 * st, 0);
+    pc.bezierCurveTo(-26 * st, sway * 9, -33 * st, sway * 15, -40 * st, sway * 9 + Math.sin(now / 160) * 2); pc.stroke();
+    pc.strokeStyle = "#666"; pc.lineWidth = 4.6;
+    pc.beginPath(); pc.moveTo(-35 * st, sway * 12); pc.lineTo(-40 * st, sway * 9 + Math.sin(now / 160) * 2); pc.stroke();
+    // legs + paws
+    HIPS.forEach(([hx, hy], i) => {
+      const p = (ph + g.legs[i]) % 1;
+      const swing = moving ? Math.sin(p * Math.PI * 2) * g.amp : 0;
+      const lift = moving && p < 0.5 ? Math.sin(p * Math.PI * 2) : 0;
+      let px = hx * st + swing, py = hy * 1.25 + (hy > 0 ? 1 : -1) * lift * 1.2;
+      if (o.sprawl) { px = hx * 1.35; py = hy * 2.3; }                // legs splayed out flat
+      pc.strokeStyle = "#c4c4c4"; pc.lineWidth = 3.8;
+      pc.beginPath(); pc.moveTo(hx * st, hy * 0.7); pc.lineTo(px, py); pc.stroke();
+      pc.fillStyle = lift > 0.3 ? "#ffffff" : "#8a8a8a";
+      pc.beginPath(); pc.arc(px, py, 3.2, 0, Math.PI * 2); pc.fill();
+    });
+    // body
+    pc.fillStyle = "#ffffff";
+    pc.beginPath(); pc.ellipse(0, 0, 16.5 * st, 8.6 / Math.sqrt(st), 0, 0, Math.PI * 2); pc.fill();
+    pc.fillStyle = "#c4c4c4";                                     // shaded flank
+    pc.beginPath(); pc.ellipse(0, 3.4, 15 * st, 4.6, 0, 0, Math.PI); pc.fill();
+    // tabby stripes
+    pc.strokeStyle = "#6a6a6a"; pc.lineWidth = 2.6; pc.lineCap = "butt";
+    for (let s = -2; s <= 1; s++) { pc.beginPath(); pc.moveTo(s * 6 * st, -6.5); pc.lineTo(s * 6 * st, 6.5); pc.stroke(); }
+    // head
+    const nod = moving ? Math.sin(ph * Math.PI * 4) * 0.6 : 0;
+    pc.save(); pc.translate(18.5 * st + nod, 0);
+    pc.fillStyle = "#c4c4c4";
+    pc.beginPath(); pc.moveTo(2.5, -4); pc.lineTo(0, -11.5); pc.lineTo(-4.5, -4.5); pc.closePath(); pc.fill();
+    pc.beginPath(); pc.moveTo(2.5, 4); pc.lineTo(0, 11.5); pc.lineTo(-4.5, 4.5); pc.closePath(); pc.fill();
+    pc.fillStyle = "#ffffff"; pc.beginPath(); pc.ellipse(0, 0, 8, 7.4, 0, 0, Math.PI * 2); pc.fill();
+    pc.fillStyle = "#4e4e4e";
+    if (o.dizzy) { pc.fillRect(1, -5, 4, 1.6); pc.fillRect(1, 3.4, 4, 1.6); }   // squeezed-shut eyes
+    else { pc.fillRect(2, -4.6, 3, 3); pc.fillRect(2, 1.6, 3, 3); }
+    pc.fillStyle = "#8a8a8a"; pc.fillRect(6, -1.5, 2.6, 3);                    // nose
+    pc.restore();
+    pc.restore();
+    // snap every pixel to solid + palette
+    const img = pc.getImageData(0, 0, PS, PS), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 110) { d[i + 3] = 0; continue; }
+      const v = d[i] * (255 / d[i + 3]);
+      let best = 0, bd = 1e9;
+      for (let j = 0; j < 4; j++) { const e = Math.abs(PAL4[j][0] - v); if (e < bd) { bd = e; best = j; } }
+      d[i] = d[i + 1] = d[i + 2] = PAL4[best][0]; d[i + 3] = 255;
+    }
+    pc.putImageData(img, 0, 0);
+    cx2.imageSmoothingEnabled = false;
+    cx2.drawImage(pcv, snap(cat.x + (o.jx || 0)) - (PS / 2) * PX, snap(cat.y + (o.jy || 0)) - (PS / 2) * PX, PS * PX, PS * PX);
+  }
+
+  /* --- background: pixel boxes, twinkles and shooting stars --- */
+  const BCELL = 26, BBOX = 18;
+  let boxPat = null;
+  function buildBoxes() {
+    const c = document.createElement("canvas"); c.width = c.height = BCELL;
+    const b = c.getContext("2d");
+    b.strokeStyle = "rgba(150,160,210,.075)"; b.lineWidth = 1;
+    b.strokeRect(4.5, 4.5, BBOX - 1, BBOX - 1);
+    boxPat = sk.createPattern(c, "repeat");
+  }
+  const litBoxes = Array.from({ length: 60 }, (_, i) => ({ cx: hash(i, 61), cy: hash(i, 62), p: hash(i, 63) * 6.28, sp: 0.3 + hash(i, 64) * 0.9 }));
+  const skyStars = Array.from({ length: 110 }, (_, i) => ({ x: hash(i, 51), y: hash(i, 52), r: 0.4 + hash(i, 53) * 1.1, tw: hash(i, 54) * 6.28, sp: 0.6 + hash(i, 55) * 2 }));
+  const meteors = [];
+  let nextMeteor = 0.6;
+  function drawSky(now, dt) {
+    const W = skyCv.width, H = skyCv.height, ts = now / 1000;
+    sk.clearRect(0, 0, W, H);
+    if (!boxPat) buildBoxes();
+    sk.fillStyle = boxPat; sk.fillRect(0, 0, W, H);
+    // a few boxes slowly light up and fade out
+    const cols = Math.ceil(W / BCELL), rows = Math.ceil(H / BCELL);
+    for (const b of litBoxes) {
+      const a = Math.max(0, Math.sin(ts * b.sp + b.p)) ** 3 * 0.13;
+      if (a < 0.005) continue;
+      sk.fillStyle = `rgba(170,180,230,${a.toFixed(3)})`;
+      sk.fillRect(((b.cx * cols) | 0) * BCELL + 5, ((b.cy * rows) | 0) * BCELL + 5, BBOX - 2, BBOX - 2);
+    }
+    // the boxes around the mouse brighten
+    if (mouse.active && inWin) {
+      const c0 = Math.floor(mouse.x / BCELL), r0 = Math.floor(mouse.y / BCELL);
+      for (let r = r0 - 5; r <= r0 + 5; r++) for (let c = c0 - 5; c <= c0 + 5; c++) {
+        const d = Math.hypot(c * BCELL + BCELL / 2 - mouse.x, r * BCELL + BCELL / 2 - mouse.y);
+        if (d > 130) continue;
+        const a = (1 - d / 130) ** 2;
+        sk.strokeStyle = `rgba(200,205,255,${(a * 0.45).toFixed(3)})`;
+        sk.strokeRect(c * BCELL + 4.5, r * BCELL + 4.5, BBOX - 1, BBOX - 1);
+      }
+    }
+    for (const s of skyStars) {
+      const a = 0.18 + 0.32 * (0.5 + 0.5 * Math.sin(ts * s.sp + s.tw));
+      sk.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
+      sk.fillRect(s.x * W, s.y * H, s.r * 1.6, s.r * 1.6);
+    }
+    nextMeteor -= dt;
+    if (nextMeteor <= 0) {
+      nextMeteor = 0.9 + Math.random() * 2.2;
+      const left = Math.random() < 0.7, a = (left ? Math.PI * 0.75 : Math.PI * 0.25) + (Math.random() - 0.5) * 0.35;
+      meteors.push({ x: (left ? 0.3 : -0.1) * W + Math.random() * W * 0.8, y: -20 + Math.random() * H * 0.35, dx: Math.cos(a), dy: Math.sin(a),
+        v: 650 + Math.random() * 750, len: 90 + Math.random() * 180, life: 0, max: 0.7 + Math.random() * 0.7, w: 0.8 + Math.random() * 1.4 });
+    }
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i]; m.life += dt;
+      if (m.life > m.max) { meteors.splice(i, 1); continue; }
+      m.x += m.dx * m.v * dt; m.y += m.dy * m.v * dt;
+      const fade = Math.sin((m.life / m.max) * Math.PI);
+      const tx = m.x - m.dx * m.len, ty = m.y - m.dy * m.len;
+      const gr = sk.createLinearGradient(m.x, m.y, tx, ty);
+      gr.addColorStop(0, `rgba(255,255,255,${(0.9 * fade).toFixed(3)})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+      sk.strokeStyle = gr; sk.lineWidth = m.w; sk.lineCap = "round";
+      sk.beginPath(); sk.moveTo(m.x, m.y); sk.lineTo(tx, ty); sk.stroke();
+      sk.fillStyle = `rgba(255,255,255,${fade.toFixed(3)})`; sk.fillRect(m.x - 1, m.y - 1, 2, 2);
+    }
+  }
+
   function updateCat(now, dt) {
-    if (catCv.width !== innerWidth) sizeCat();
+    if (catCv.width !== innerWidth || catCv.height !== innerHeight) sizeCat();
     catT += dt;
+    drawSky(now, dt);
     const W = innerWidth, H = innerHeight, t = catT;
-    const chasing = inWin && mouse.active && now - lastMove < 450;
-    const orbiting = inWin && mouse.active && !chasing;
-    // where the star wants to be
-    let sx, sy;
-    if (chasing) { sx = mouse.x; sy = mouse.y; }
-    else if (orbiting) {
-      // star loops around the mouse in a flower pattern, clockwise
-      const a = t * 2.4, tilt = t * 0.4;
-      const ox = 95 * Math.cos(a) + 32 * Math.cos(-3.3 * a), oy = 70 * Math.sin(a) + 32 * Math.sin(-3.3 * a);
-      sx = mouse.x + ox * Math.cos(tilt) - oy * Math.sin(tilt); sy = mouse.y + ox * Math.sin(tilt) + oy * Math.cos(tilt);
-    } else {
-      // no mouse: it flies around the page by itself
-      sx = W * 0.5 + W * 0.36 * Math.sin(t * 0.41) + W * 0.07 * Math.sin(t * 1.37);
-      sy = H * 0.5 + H * 0.3 * Math.sin(t * 0.63 + 1) + H * 0.08 * Math.cos(t * 1.9);
+    mSpeed *= Math.exp(-dt * 3);
+    const present = inWin && mouse.active;
+    const chasing = present && now - lastMove < 110;
+    const orbiting = present && !chasing;
+    const mouthX = () => cat.x + Math.cos(cat.head) * 34, mouthY = () => cat.y + Math.sin(cat.head) * 34;
+
+    // ---- star
+    const starOrb = orbiting && cat.state !== "hold" && star.fling <= 0;
+    if (starOrb && !star.orb) enterOrbit(star);
+    star.orb = starOrb;
+    if (cat.state === "hold") { star.x = mouthX(); star.y = mouthY(); star.vx = cat.vx; star.vy = cat.vy; }
+    else if (star.fling > 0) {                                    // knocked loose: coasts, then goes back to normal
+      star.fling -= dt; const dr = Math.exp(-dt * 3.2);
+      star.vx *= dr; star.vy *= dr; star.x += star.vx * dt; star.y += star.vy * dt;
     }
-    steer(star, sx, sy, chasing ? 1400 : 900, chasing ? 7 : 4, 0.14, dt);
-    // where the cat wants to be
-    let kx, ky;
-    if (orbiting) {
-      // the cat circles the other way, on a wider, wobblier loop
-      const a = -t * 1.5 + 2, wob = 1 + 0.25 * Math.sin(t * 3.1);
-      kx = mouse.x + 150 * wob * Math.cos(a) + 40 * Math.cos(2.2 * a + t);
-      ky = mouse.y + 105 * wob * Math.sin(a) + 30 * Math.sin(2.6 * a);
+    else if (starOrb) orbitStep(star, 80, 230, (th, tt) => 0.22 * Math.sin(3 * th + tt * 0.6), dt, t);
+    else if (chasing) steer(star, mouse.x, mouse.y, 1500, 7, 0.16, dt);
+    else steer(star, W * 0.5 + W * 0.36 * Math.sin(t * 0.41) + W * 0.07 * Math.sin(t * 1.37), H * 0.5 + H * 0.3 * Math.sin(t * 0.63 + 1) + H * 0.08 * Math.cos(t * 1.9), 700, 4, 0.12, dt);
+
+    // ---- cat
+    cat.st += dt;
+    const capTarget = holding ? 760 : !present ? 320 : orbiting ? 300 : mSpeed < 450 ? 150 : mSpeed < 1400 ? 340 : 640;
+    capCur += (capTarget - capCur) * Math.min(1, dt * (holding ? 6 : 2.5));
+    let drawOpts = {};
+    if (cat.state === "trip") {                                   // tumbles and slides
+      const dr = Math.exp(-dt * 3.4); cat.vx *= dr; cat.vy *= dr;
+      cat.x += cat.vx * dt; cat.y += cat.vy * dt;
+      cat.vroll *= Math.exp(-dt * 2.2); cat.roll += cat.vroll * dt;
+      drawOpts = { roll: cat.roll, flip: Math.cos(cat.roll * 1.3), sprawl: true };
+      if (Math.random() < 0.5) puff(cat.x, cat.y, 1);
+      if (cat.st > 0.7) { cat.state = "down"; cat.st = 0; puff(cat.x, cat.y, 8); }
+    } else if (cat.state === "down") {                            // lies there seeing stars
+      cat.vx = cat.vy = 0;
+      drawOpts = { roll: cat.roll, sprawl: true, dizzy: true };
+      if (cat.st > 0.9) { cat.state = "up"; cat.st = 0; }
+    } else if (cat.state === "up") {                              // scrambles up and shakes it off
+      cat.roll *= Math.exp(-dt * 10);
+      const sh = Math.sin(cat.st * 60) * 3 * (1 - cat.st / 0.45);
+      drawOpts = { roll: cat.roll, jx: -Math.sin(cat.head) * sh, jy: Math.cos(cat.head) * sh };
+      if (cat.st > 0.45) { cat.state = "run"; cat.st = 0; cat.roll = 0; cat.orb = false; }
+    } else if (cat.state === "hold") {                            // trots back to you with the star in its mouth
+      const dx = mouse.x - cat.x, dy = mouse.y - cat.y, d = Math.hypot(dx, dy) || 1;
+      if (d > 70) steer(cat, mouse.x - (dx / d) * 60, mouse.y - (dy / d) * 60, 260, 3, 0.1, dt);
+      else { cat.vx *= Math.exp(-dt * 6); cat.vy *= Math.exp(-dt * 6); cat.x += cat.vx * dt; cat.y += cat.vy * dt; }
     } else {
-      const dx = star.x - cat.x, dy = star.y - cat.y, d = Math.hypot(dx, dy) || 1;
-      kx = star.x - (dx / d) * 34; ky = star.y - (dy / d) * 34 + 10;
+      const catOrb = orbiting && !holding;
+      if (catOrb && !cat.orb) enterOrbit(cat, -(star.dir || 1));
+      cat.orb = catOrb;
+      if (catOrb) orbitStep(cat, 135, Math.min(capCur, 300), (th, tt) => 0.16 * Math.sin(2 * th + tt * 0.9) + 0.06 * Math.sin(5 * th), dt, t);
+      else {
+        const dx = star.x - cat.x, dy = star.y - cat.y, d = Math.hypot(dx, dy) || 1;
+        const gap = holding ? 0 : 38;
+        steer(cat, star.x - (dx / d) * gap, star.y - (dy / d) * gap, capCur, holding ? 5 : 3, holding ? 0.14 : 0.08, dt);
+      }
+      // caught it!
+      if (holding && star.fling <= 0 && Math.hypot(star.x - mouthX(), star.y - mouthY()) < 30) {
+        cat.state = "hold"; cat.st = 0; cat.orb = false; puff(star.x, star.y, 10);
+      }
     }
-    steer(cat, kx, ky, orbiting ? 560 : 640, 3.2, 0.09, dt);
     const speed = Math.hypot(cat.vx, cat.vy);
-    cat.dist += speed * dt;
-    if (Math.abs(cat.vx) > 18) cat.face = cat.vx > 0 ? 1 : -1;
-    // trail
-    star.trail.push(star.x, star.y); if (star.trail.length > 44) star.trail.splice(0, 2);
+    const gait = speed < 190 ? "walk" : speed < 430 ? "trot" : "gallop";
+    const onFeet = cat.state === "run" || cat.state === "hold";
+    if (onFeet) cat.phase = (cat.phase + (speed * dt) / GAITS[gait].stride) % 1;
+    if (onFeet && speed > 12) {
+      const want = Math.atan2(cat.vy, cat.vx);
+      let dA = want - cat.head; dA = Math.atan2(Math.sin(dA), Math.cos(dA));
+      cat.head += dA * Math.min(1, dt * 9);
+    }
+    // paw prints where each foot lands
+    const g = GAITS[gait];
+    if (onFeet) HIPS.forEach(([hx, hy], i) => {
+      const p = (cat.phase + g.legs[i]) % 1, landed = p >= 0.5 && cat.lastLeg[i] < 0.5;
+      cat.lastLeg[i] = p;
+      if (landed && speed > 12) {
+        const c = Math.cos(cat.head), s = Math.sin(cat.head), lx = (hx + g.amp * 0.3) * 1.35, ly = hy * 1.25 * 1.35;
+        cat.prints.push({ x: cat.x + lx * c - ly * s, y: cat.y + lx * s + ly * c, t: now });
+        if (cat.prints.length > 70) cat.prints.shift();
+      }
+    });
+
+    // ---- draw
     cx2.clearRect(0, 0, catCv.width, catCv.height);
+    for (const p of cat.prints) {
+      const age = (now - p.t) / 1600; if (age > 1) continue;
+      cx2.fillStyle = `rgba(255,255,255,${(0.22 * (1 - age)).toFixed(3)})`;
+      cx2.fillRect(snap(p.x) - PX, snap(p.y) - PX, PX * 2, PX * 2);
+    }
+    for (let i = catDust.length - 1; i >= 0; i--) {
+      const q = catDust[i]; q.life += dt;
+      if (q.life > q.max) { catDust.splice(i, 1); continue; }
+      q.vx *= Math.exp(-dt * 4); q.vy *= Math.exp(-dt * 4); q.x += q.vx * dt; q.y += q.vy * dt;
+      cx2.fillStyle = `rgba(220,220,220,${(0.6 * (1 - q.life / q.max)).toFixed(3)})`;
+      cx2.fillRect(snap(q.x), snap(q.y), q.s, q.s);
+    }
+    star.trail.push(star.x, star.y); if (star.trail.length > 44) star.trail.splice(0, 2);
     const tr = star.trail, n = tr.length / 2;
     cx2.lineCap = "round";
     for (let i = 1; i < n; i++) {
@@ -2382,23 +2669,186 @@ const PORTFOLIO = {
       cx2.strokeStyle = `rgba(255,255,255,${(k * k * 0.8).toFixed(3)})`; cx2.lineWidth = 1 + k * 5;
       cx2.beginPath(); cx2.moveTo(tr[i * 2 - 2], tr[i * 2 - 1]); cx2.lineTo(tr[i * 2], tr[i * 2 + 1]); cx2.stroke();
     }
-    drawStar(star.x, star.y, 9 + Math.sin(now / 90) * 1.5, now / 400);
-    if (Math.random() < 0.3) { // sparkle crumbs
-      cx2.fillStyle = "rgba(255,255,255,.8)";
-      cx2.fillRect(star.x + (Math.random() - 0.5) * 20, star.y + (Math.random() - 0.5) * 20, 2, 2);
+    drawCat(now, gait, speed, drawOpts);
+    drawStar(star.x, star.y, (cat.state === "hold" ? 7 : 9) + Math.sin(now / 90) * 1.5, now / 400);
+    if (Math.random() < 0.3) { cx2.fillStyle = "rgba(255,255,255,.8)"; cx2.fillRect(star.x + (Math.random() - 0.5) * 20, star.y + (Math.random() - 0.5) * 20, 2, 2); }
+    if (cat.state === "down" || (cat.state === "up" && cat.st < 0.3)) {   // little stars circling its head
+      const hx = cat.x + Math.cos(cat.head) * 25, hy = cat.y + Math.sin(cat.head) * 25;
+      for (let i = 0; i < 3; i++) { const a = now / 260 + (i / 3) * 6.28; pixStar(hx + Math.cos(a) * 22, hy + Math.sin(a) * 11, 1, 0.9); }
     }
-    // cat: runs when moving, sits when it has caught up
-    const running = speed > 40;
-    const frame = running ? catFrames[Math.floor(cat.dist / 22) % 2] : catFrames[2];
-    const hop = running ? -Math.abs(Math.sin(cat.dist / 22 * Math.PI)) * 5 : 0;
-    const lean = running ? clamp(Math.atan2(cat.vy, Math.abs(cat.vx) + 1) * 0.35, -0.4, 0.4) : 0;
-    cx2.save();
-    cx2.translate(cat.x, cat.y + hop);
-    cx2.scale(cat.face, 1); cx2.rotate(lean * cat.face);
-    cx2.shadowColor = "rgba(255,255,255,.35)"; cx2.shadowBlur = 8;
-    cx2.drawImage(frame, -frame.width / 2, -frame.height / 2);
-    cx2.restore();
   }
+
+  /* =====================================================================
+     TERMS & CONDITIONS — bursts open into a galaxy
+     ===================================================================== */
+  const tcEl = document.getElementById("tc"), tcCv = document.getElementById("tcCanvas"), tg = tcCv.getContext("2d");
+  const burstCv = document.getElementById("tcBurst"), bg2 = burstCv.getContext("2d");
+  let tcOpen = false, tcT = 0, tcRaf = 0, tcClosing = false, tcLast = 0, tcOX = 0, tcOY = 0;
+  let galaxyPts = [], bgStarsTC = [], nebula = null, planets = [], tcBits = [];
+
+  function buildGalaxy() {
+    const W = innerWidth, H = innerHeight, R = Math.min(W, H) * 0.46;
+    tcCv.width = burstCv.width = W; tcCv.height = burstCv.height = H;
+    galaxyPts = [];
+    const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+    for (let i = 0; i < 2400; i++) {
+      const arm = i % 3, rr = Math.pow(Math.random(), 0.65);
+      const spread = 0.42 * (1 - rr) + 0.1;
+      const th = (arm * Math.PI * 2) / 3 + rr * 4.4 + gauss() * spread;
+      const hot = 1 - rr;
+      const col = rr < 0.18 ? [255, 236, 200] : Math.random() < 0.5 ? [150 + hot * 100, 170 + hot * 60, 255] : [210 + hot * 40, 150 + hot * 60, 255];
+      galaxyPts.push({ r: rr * R + gauss() * 6, th, w: 0.22 * (1 - rr * 0.55), s: 0.6 + Math.random() * (rr < 0.2 ? 2 : 1.4), c: `rgb(${col.map((v) => Math.round(Math.min(255, v))).join(",")})`, a: 0.35 + Math.random() * 0.65 });
+    }
+    bgStarsTC = Array.from({ length: 320 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 1.4 + 0.3, p: Math.random() * 6.28 }));
+    // soft nebula clouds, painted once
+    nebula = document.createElement("canvas"); nebula.width = nebula.height = Math.ceil(R * 2.6);
+    const n = nebula.getContext("2d"), c = nebula.width / 2;
+    n.globalCompositeOperation = "lighter";
+    [["124,58,237", 0, 0, 1.0, 0.22], ["30,64,175", 0.35, -0.2, 0.7, 0.2], ["219,39,119", -0.3, 0.25, 0.55, 0.14], ["20,184,166", 0.25, 0.35, 0.45, 0.1], ["250,204,21", 0, 0, 0.22, 0.25]].forEach(([rgb, ox, oy, rad, a]) => {
+      const g = n.createRadialGradient(c + ox * R, c + oy * R, 0, c + ox * R, c + oy * R, rad * R * 1.2);
+      g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      n.fillStyle = g; n.fillRect(0, 0, nebula.width, nebula.height);
+    });
+    planets = [
+      { x: 0.12, y: 0.22, r: 46, c1: "#f9e2af", c2: "#b4652a", ring: true, ringC: "rgba(249,226,175,.55)", tilt: -0.35 },
+      { x: 0.88, y: 0.78, r: 64, c1: "#89b4fa", c2: "#1e3a8a", moon: true },
+      { x: 0.9, y: 0.2, r: 22, c1: "#f5c2e7", c2: "#9d174d" },
+      { x: 0.08, y: 0.82, r: 30, c1: "#a6e3a1", c2: "#14532d", ring: true, ringC: "rgba(166,227,161,.45)", tilt: 0.5 },
+      { x: 0.55, y: 0.92, r: 14, c1: "#e5e5e5", c2: "#525252" },
+      { x: 0.33, y: 0.07, r: 11, c1: "#fab387", c2: "#7c2d12" },
+    ].map((p, i) => ({ ...p, ph: i * 1.7 }));
+  }
+
+  /* ---- things that scatter out of the button ---- */
+  function spawnBurst(x, y) {
+    tcBits = [];
+    const types = ["num", "num", "num", "star", "star", "blade", "shuriken", "shuriken", "shark", "whale"];
+    for (let i = 0; i < 90; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 380 + Math.random() * 1100;
+      tcBits.push({ type: types[i % types.length], x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 14, s: 0.6 + Math.random() * 1.1, life: 0, max: 1.6 + Math.random() * 1.2, ch: String((Math.random() * 10) | 0) });
+    }
+  }
+  function shapeStar(g, r, pts) { g.beginPath(); for (let i = 0; i < pts * 2; i++) { const a = (i / (pts * 2)) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * 0.42 : r; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); }
+  function drawBurstItem(g, o) {
+    const fade = Math.min(1, (o.max - o.life) / 0.6);
+    g.save(); g.globalAlpha = fade; g.translate(o.x, o.y);
+    const dir = Math.atan2(o.vy, o.vx);
+    g.fillStyle = "#fff"; g.strokeStyle = "#fff"; g.shadowColor = "rgba(255,255,255,.6)"; g.shadowBlur = 8;
+    if (o.type === "num") { g.rotate(o.rot * 0.3); g.font = `700 ${Math.round(16 * o.s + 8)}px "JetBrains Mono", monospace`; g.fillText(o.ch, -6, 6); }
+    else if (o.type === "star") { g.rotate(o.rot); shapeStar(g, 9 * o.s, 5); g.fill(); }
+    else if (o.type === "shuriken") {
+      g.rotate(o.rot * 2.5); g.scale(o.s, o.s);
+      g.beginPath();
+      for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.moveTo(0, -3); g.lineTo(13, -1.5); g.lineTo(3, 3); }
+      g.fill(); g.fillStyle = "#000"; g.beginPath(); g.arc(0, 0, 2.2, 0, 6.28); g.fill();
+    } else if (o.type === "blade") {
+      g.rotate(dir); g.scale(o.s, o.s);
+      g.beginPath(); g.moveTo(26, 0); g.lineTo(-6, -3); g.lineTo(-6, 3); g.closePath(); g.fill();     // blade
+      g.fillRect(-9, -7, 3, 14); g.fillRect(-20, -1.5, 11, 3);                                       // guard + grip
+    } else if (o.type === "shark") {
+      g.rotate(dir); g.scale(o.s * 0.8, o.s * 0.8);
+      g.beginPath(); g.moveTo(30, 0); g.quadraticCurveTo(14, -10, -12, -6); g.lineTo(-26, 0); g.quadraticCurveTo(-4, 9, 30, 0); g.fill();
+      g.beginPath(); g.moveTo(2, -8); g.lineTo(-6, -22); g.lineTo(-10, -7); g.fill();                 // dorsal fin
+      g.beginPath(); g.moveTo(-24, 0); g.lineTo(-38, -14); g.lineTo(-33, 0); g.lineTo(-38, 11); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(8, 3); g.lineTo(0, 13); g.lineTo(-2, 4); g.fill();
+      g.fillStyle = "#000"; g.beginPath(); g.arc(20, -2, 1.4, 0, 6.28); g.fill();
+    } else if (o.type === "whale") {
+      g.rotate(dir); g.scale(o.s * 0.9, o.s * 0.9);
+      g.beginPath(); g.ellipse(4, 0, 26, 12, 0, 0, 6.28); g.fill();
+      g.beginPath(); g.moveTo(-18, 0); g.quadraticCurveTo(-32, -2, -40, -13); g.lineTo(-34, 0); g.lineTo(-40, 13); g.quadraticCurveTo(-32, 2, -18, 0); g.fill();
+      g.fillStyle = "#000"; g.beginPath(); g.arc(20, -3, 1.6, 0, 6.28); g.fill();
+      g.strokeStyle = "rgba(0,0,0,.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(10, 5); g.quadraticCurveTo(20, 7, 28, 3); g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawPlanet(p, W, H, t, a) {
+    const x = p.x * W + Math.sin(t * 0.3 + p.ph) * 10 + (mouse.x / W - 0.5) * -p.r * 0.5;
+    const y = p.y * H + Math.cos(t * 0.25 + p.ph) * 8 + (mouse.y / H - 0.5) * -p.r * 0.5;
+    tg.save(); tg.globalAlpha = a; tg.translate(x, y);
+    const ringPath = (front) => { tg.save(); tg.rotate(p.tilt || 0); tg.strokeStyle = p.ringC; tg.lineWidth = p.r * 0.16; tg.beginPath(); tg.ellipse(0, 0, p.r * 1.9, p.r * 0.5, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); tg.stroke(); tg.restore(); };
+    if (p.ring) ringPath(false);
+    const gr = tg.createRadialGradient(-p.r * 0.4, -p.r * 0.4, p.r * 0.1, 0, 0, p.r);
+    gr.addColorStop(0, p.c1); gr.addColorStop(1, p.c2);
+    tg.fillStyle = gr; tg.shadowColor = p.c1; tg.shadowBlur = 24;
+    tg.beginPath(); tg.arc(0, 0, p.r, 0, 6.28); tg.fill(); tg.shadowBlur = 0;
+    // night side
+    const sh = tg.createLinearGradient(-p.r, -p.r, p.r, p.r); sh.addColorStop(0.45, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.65)");
+    tg.fillStyle = sh; tg.beginPath(); tg.arc(0, 0, p.r, 0, 6.28); tg.fill();
+    if (p.ring) ringPath(true);
+    if (p.moon) { const ma = t * 0.9 + p.ph; tg.fillStyle = "#d4d4d4"; tg.beginPath(); tg.arc(Math.cos(ma) * p.r * 1.7, Math.sin(ma) * p.r * 0.6, p.r * 0.16, 0, 6.28); tg.fill(); }
+    tg.restore();
+  }
+
+  function tcFrame(now) {
+    const dt = Math.min(0.05, (now - tcLast) / 1000); tcLast = now;
+    tcT += tcClosing ? -dt * 1.6 : dt;
+    const W = tcCv.width, H = tcCv.height, t = now / 1000;
+    const ease = (v) => 1 - Math.pow(1 - clamp(v, 0, 1), 3);
+    const gIn = ease((tcT - 0.35) / 1.5);
+    // galaxy
+    tg.clearRect(0, 0, W, H);
+    for (const s of bgStarsTC) { tg.fillStyle = `rgba(255,255,255,${(0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 1.6 + s.p))) * Math.min(1, tcT * 2)})`; tg.fillRect(s.x, s.y, s.s, s.s); }
+    const cx = W / 2 + (mouse.x / W - 0.5) * -24, cy = H / 2 + (mouse.y / H - 0.5) * -18;
+    const scale = 0.15 + 0.85 * gIn, spinIn = (1 - gIn) * 3.2, tilt = -0.42, squash = 0.56;
+    tg.save(); tg.translate(cx, cy); tg.rotate(tilt);
+    tg.globalAlpha = gIn; tg.globalCompositeOperation = "lighter";
+    tg.save(); tg.scale(scale, scale * squash); tg.rotate(t * 0.05 + spinIn); tg.drawImage(nebula, -nebula.width / 2, -nebula.height / 2); tg.restore();
+    for (const p of galaxyPts) {
+      const th = p.th + t * p.w + spinIn;
+      const x = Math.cos(th) * p.r * scale, y = Math.sin(th) * p.r * scale * squash;
+      tg.fillStyle = p.c; tg.globalAlpha = p.a * gIn;
+      tg.fillRect(x, y, p.s, p.s);
+    }
+    const core = tg.createRadialGradient(0, 0, 0, 0, 0, 90 * scale);
+    core.addColorStop(0, "rgba(255,248,230,.95)"); core.addColorStop(0.3, "rgba(255,220,180,.35)"); core.addColorStop(1, "rgba(255,200,150,0)");
+    tg.globalAlpha = gIn; tg.fillStyle = core; tg.beginPath(); tg.ellipse(0, 0, 90 * scale, 90 * scale * squash * 1.3, 0, 0, 6.28); tg.fill();
+    tg.restore();
+    tg.globalCompositeOperation = "source-over"; tg.globalAlpha = 1;
+    const pIn = ease((tcT - 0.9) / 1.2);
+    planets.forEach((p) => drawPlanet(p, W, H, t, pIn));
+    // the tcBits flies over everything
+    bg2.clearRect(0, 0, burstCv.width, burstCv.height);
+    for (const o of tcBits) {
+      if (o.life >= o.max) continue;
+      o.life += dt; const drag = Math.exp(-dt * 1.3);
+      o.vx *= drag; o.vy *= drag; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vr * dt;
+      drawBurstItem(bg2, o);
+    }
+    if (tcClosing && tcT <= 0) { finishClose(); return; }
+    tcRaf = requestAnimationFrame(tcFrame);
+  }
+
+  function openTC(x, y) {
+    if (tcOpen) return;
+    tcOpen = true; tcClosing = false; tcT = 0; tcOX = x; tcOY = y;
+    buildGalaxy(); spawnBurst(x, y);
+    tcEl.style.setProperty("--ox", x + "px"); tcEl.style.setProperty("--oy", y + "px");
+    tcEl.hidden = false; burstCv.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    void tcEl.offsetWidth; tcEl.classList.add("open"); setTimeout(() => tcOpen && !tcClosing && tcEl.classList.add("show"), 1150);
+    tcLast = performance.now(); cancelAnimationFrame(tcRaf); tcRaf = requestAnimationFrame(tcFrame);
+  }
+  function closeTC() {
+    if (!tcOpen || tcClosing) return;
+    tcClosing = true; tcT = Math.min(tcT, 1.9);
+    tcEl.classList.remove("show");
+    setTimeout(() => tcEl.classList.remove("open"), 350);
+    spawnBurst(innerWidth / 2, innerHeight / 2);
+  }
+  function finishClose() {
+    tcOpen = false; tcClosing = false; tcEl.hidden = true; burstCv.hidden = true;
+    bg2.clearRect(0, 0, burstCv.width, burstCv.height);
+    document.documentElement.style.overflow = "";
+  }
+  document.getElementById("tcOpen").addEventListener("click", (e) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    openTC(b.left + b.width / 2, b.top + b.height / 2);
+  });
+  alertLink.addEventListener("click", (e) => { e.preventDefault(); openTC(e.clientX, e.clientY); });
+  tcEl.querySelector(".tc-close").addEventListener("click", closeTC);
+  tcEl.addEventListener("click", (e) => { if (e.target === tcEl || e.target === tcCv) closeTC(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeTC(); });
 
   /* =====================================================================
      ROUTER — Home / Contributions / Prices with smooth transitions
