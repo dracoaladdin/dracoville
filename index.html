@@ -372,6 +372,10 @@
   #bye.on h2 { animation: byeTxt 2.4s ease forwards; }
   @keyframes byeTxt { 0% { opacity: 0; letter-spacing: .3em; } 30% { opacity: 1; letter-spacing: -.02em; } 80% { opacity: 1; } 100% { opacity: .15; } }
   #bye p { margin: 0; color: #888; letter-spacing: .2em; font-size: 13px; }
+  #byeCv { position: absolute; inset: 0; width: 100%; height: 100%; display: none; image-rendering: pixelated; }
+  #bye.regen { background: transparent; opacity: 1; transition: none; }
+  #bye.regen #byeCv { display: block; }
+  #bye.regen > :not(canvas) { display: none; }
 
   /* intro splash */
   #intro { position: fixed; inset: 0; z-index: 56; display: grid; place-items: center; text-align: center; padding: 24px;
@@ -985,6 +989,7 @@
   </div>
 </div>
 <div id="bye" hidden aria-hidden="true">
+  <canvas id="byeCv"></canvas>
   <div class="by-ring"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13.6" stroke="#cba6f7" stroke-width="1" stroke-dasharray="1.6 2.4"/><path d="M16 1.8l2.2 11.9 11.9 2.3-11.9 2.2L16 30.2l-2.2-12L1.8 16l12-2.3z" fill="#fff"/><circle cx="16" cy="16" r="1.7" fill="#000"/></svg></div>
   <h2>goodbye</h2>
   <p>see you next time ~</p>
@@ -2413,6 +2418,13 @@ const PORTFOLIO = {
     { sc: 2343358856, yt: "v1hJ_bMD1vo", title: "Fête Feeling", artist: "Pz'", start: 0, cover: SPC + "6aff083d75af038fc1f7a0d6", url: "https://soundcloud.com/user-256865929/7-fe-te-feeling-1" },
     { sc: 1728885432, yt: "ESTg_JpYoSo", title: "Land", artist: "Pradabagshawty", start: 0, cover: SPC + "dd113d620504c5e2967fa4f9", url: "https://soundcloud.com/00015111-991843743/land-prod-whyceg" },
     { sc: 1716724896, title: "EASE", artist: "heyvelli", start: 0, cover: SPC + "4fae4e754d985752276fcefa", url: "https://soundcloud.com/heyvelli/ease" },
+    { sc: 91425584, title: "World's End Rhapsody", artist: "Nujabes", start: 0, cover: "https://i1.sndcdn.com/artworks-000047600878-sj4zc7-t500x500.jpg", url: "https://soundcloud.com/headhunter0/09-nujabes-worlds-end-rhapsody" },
+    { sc: 1282418275, title: "On One Hand", artist: "LUCKI", start: 0, cover: "https://i1.sndcdn.com/artworks-NAqgL5u6Y9A33OqM-IP57Ww-t500x500.jpg", url: "https://soundcloud.com/user-701532765/on-one-hand-lucki" },
+    { sc: 1674191070, title: "proud", artist: "benjifvr", start: 0, cover: "https://i1.sndcdn.com/artworks-JbSMXmtmKnHFuZTY-qda3Tw-t500x500.jpg", url: "https://soundcloud.com/benjifvr/proud" },
+    { sc: 2321631197, title: "frontline", artist: "viss", start: 0, cover: "https://i1.sndcdn.com/artworks-2R7ny4QtS291QF2x-NvbdGA-t500x500.jpg", url: "https://soundcloud.com/vissfd/frontline" },
+    { sc: 1436259790, title: "protect yourself", artist: "velli", start: 0, cover: "https://i1.sndcdn.com/avatars-8insyWaWkg4JeTyC-CjrcUA-t500x500.jpg", url: "https://soundcloud.com/vellievol/protect-yourself" },
+    { sc: 2240119556, title: "Havana", artist: "Pz'", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0257bbd7d01640d557ebfce6e5", url: "https://soundcloud.com/user-256865929/havana-pr0d-rue" },
+    { sc: 688772062, title: "You're in Love", artist: "ESPRIT 空想, George Clanton", start: 0, cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029bf7d13db51dfd26eb1e49b0", url: "https://soundcloud.com/joanna-vasquez-380726840/esprit-george-clanton-youre-in-love" },
   ];
   // the Prices page has its own song, looped
   const PRICE_SONG = { sc: 1592632423, yt: "BNn309Dy30g", title: "hello world", artist: "Scizzie", start: 0, cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0241f951bc7b3d66c356079506", url: "https://soundcloud.com/scizzie/hello-world" };
@@ -4310,24 +4322,62 @@ const PORTFOLIO = {
     document.getElementById("helloSkip").addEventListener("click", () => begin(""));
   }
 
-  // leaving: mouse heads up out of the window (toward the tabs / close button)
-  let byeOn = false, byeAt = 0;
+  // leaving: 3 seconds after the mouse leaves the page, it says goodbye and goes black.
+  // coming back rebuilds the page block by block, spreading out from where the mouse came in.
+  let byeOn = false, byeTimer = 0, regenRaf = 0;
+  const byeCv = document.getElementById("byeCv"), byeG = byeCv.getContext("2d");
   document.addEventListener("mouseout", (e) => {
-    if (e.relatedTarget || e.clientY > 6 || byeOn || !intro.classList.contains("gone")) return;
-    if (performance.now() - byeAt < 15000) return;
-    byeOn = true; byeAt = performance.now();
-    bye.hidden = false; void bye.offsetWidth; bye.classList.add("on");
-    const d = decks[cur]; if (isPlaying && d.w) fadeDeck(d, 0, 1.4);
-    sayJa("またね");
+    if (e.relatedTarget || byeOn || byeTimer || !intro.classList.contains("gone")) return;
+    const M = 10;   // only a real exit through an edge (not sliding onto a video/iframe inside the page)
+    if (e.clientX > M && e.clientY > M && e.clientX < innerWidth - M && e.clientY < innerHeight - M) return;
+    byeTimer = setTimeout(() => {
+      byeTimer = 0;
+      if (!intro.classList.contains("gone")) return;
+      byeOn = true;
+      cancelAnimationFrame(regenRaf); bye.classList.remove("regen");
+      bye.hidden = false; void bye.offsetWidth; bye.classList.add("on");
+      const d = decks[cur]; if (isPlaying && d.w) fadeDeck(d, 0, 1.6);
+      sayJa("またね");
+    }, 3000);
   });
-  const byeBack = () => {
+  function regen(x, y) {
+    // the black screen breaks into blocks that switch off in a wave from (x, y), glowing as they "generate"
+    const CS = 22, cols = Math.ceil(innerWidth / CS), rows = Math.ceil(innerHeight / CS);
+    byeCv.width = cols; byeCv.height = rows;   // one canvas pixel per block, scaled up crisp
+    const far = Math.max(Math.hypot(x, y), Math.hypot(innerWidth - x, y), Math.hypot(x, innerHeight - y), Math.hypot(innerWidth - x, innerHeight - y));
+    const cells = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const dd = Math.hypot((c + 0.5) * CS - x, (r + 0.5) * CS - y) / far;
+      cells.push({ c, r, t: dd * 1.15 + Math.random() * 0.28, col: ["#ffffff", "#4da3ff", "#ffd84d", "#9fd4ff"][(Math.random() * 4) | 0] });
+    }
+    const GLOW = 0.16, END = 1.15 + 0.28 + GLOW;
+    bye.classList.remove("on"); bye.classList.add("regen");
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = (now - t0) / 1000;
+      byeG.clearRect(0, 0, cols, rows);
+      for (const k of cells) {
+        if (t < k.t) { byeG.fillStyle = "#000"; byeG.globalAlpha = 1; }
+        else if (t < k.t + GLOW) { byeG.fillStyle = k.col; byeG.globalAlpha = 1 - (t - k.t) / GLOW; }
+        else continue;
+        byeG.fillRect(k.c, k.r, 1, 1);
+      }
+      byeG.globalAlpha = 1;
+      if (t < END && byeOn === false) regenRaf = requestAnimationFrame(step);
+      else { bye.classList.remove("regen"); if (!byeOn) bye.hidden = true; }
+    };
+    regenRaf = requestAnimationFrame(step);
+  }
+  const byeBack = (e) => {
+    if (byeTimer) { clearTimeout(byeTimer); byeTimer = 0; }   // came back in time: nothing happens
     if (!byeOn) return;
-    byeOn = false; bye.classList.remove("on");
-    setTimeout(() => { if (!byeOn) bye.hidden = true; }, 700);
-    const d = decks[cur]; if (isPlaying && d.w) fadeDeck(d, VOL, 1.2);
+    byeOn = false;
+    const x = e && e.clientX != null ? e.clientX : innerWidth / 2, y = e && e.clientY != null ? e.clientY : innerHeight / 2;
+    regen(x, y);
+    const d = decks[cur]; if (isPlaying && d.w) fadeDeck(d, VOL, 2);
   };
   document.addEventListener("mouseover", byeBack);
-  addEventListener("focus", byeBack);
+  addEventListener("focus", () => byeBack(null));
 
   /* =====================================================================
      MESSAGES — "send message to draco": a notepad, anonymous or named.
