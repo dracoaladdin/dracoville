@@ -45,8 +45,23 @@
   .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
   .brand canvas { width: 24px; height: 24px; border-radius: 50%; image-rendering: pixelated; background: var(--chip); }
   .doodles { display: flex; gap: 9px; align-items: flex-end; margin: 48px 0 12px; color: var(--fg); }
-  .doodles svg { height: 17px; width: auto; shape-rendering: crispEdges; transition: transform .25s; }
+  .doodles svg { height: 17px; width: auto; shape-rendering: crispEdges; transition: transform .25s; overflow: visible; transform-origin: 50% 100%; }
   .doodles svg:hover { transform: translateY(-3px) rotate(-6deg); }
+  /* each little sprite has its own idle loop; the pop-in runs once on load (listed last so it wins while it plays) */
+  .doodles svg:nth-child(1) { animation: dSwim 2.8s ease-in-out infinite, dIn .6s cubic-bezier(.3,1.7,.4,1) .2s backwards; transform-origin: 50% 50%; }
+  .doodles svg:nth-child(2) { animation: dHop 2.4s ease-in-out .4s infinite, dIn .6s cubic-bezier(.3,1.7,.4,1) .29s backwards; }
+  .doodles svg:nth-child(3) { animation: dBloom 3.4s ease-in-out infinite, dIn .6s cubic-bezier(.3,1.7,.4,1) .38s backwards; transform-origin: 50% 50%; }
+  .doodles svg:nth-child(4) { animation: dBeat .9s ease-in-out infinite, dIn .6s cubic-bezier(.3,1.7,.4,1) .47s backwards; }
+  body.playing .doodles svg:nth-child(4) { animation-duration: .5s, .6s; }
+  .doodles svg:nth-child(5) { animation: dTwinkle 2.2s ease-in-out infinite, dIn .6s cubic-bezier(.3,1.7,.4,1) .56s backwards; transform-origin: 50% 50%; }
+  .doodles svg:nth-child(6) { animation: dBuzz 1.3s linear infinite, dIn .6s cubic-bezier(.3,1.7,.4,1) .65s backwards; transform-origin: 50% 50%; }
+  @keyframes dIn { from { opacity: 0; scale: .2; translate: 0 10px; } }
+  @keyframes dSwim { 0%, 100% { translate: 0 0; rotate: 0deg; } 25% { translate: -2px 0; rotate: 7deg; } 50% { translate: -3px -1px; rotate: 0deg; } 75% { translate: -1px 0; rotate: -7deg; } }
+  @keyframes dHop { 0%, 55%, 100% { translate: 0 0; scale: 1 1; } 62% { translate: 0 0; scale: 1.18 .78; } 74% { translate: 0 -8px; scale: .88 1.14; } 86% { translate: 0 0; scale: 1.14 .86; } 93% { scale: 1 1; } }
+  @keyframes dBloom { 0%, 100% { rotate: -10deg; scale: 1; } 50% { rotate: 12deg; scale: 1.16; } }
+  @keyframes dBeat { 0%, 100% { translate: 0 0; rotate: -9deg; } 50% { translate: 0 -4px; rotate: 9deg; } }
+  @keyframes dTwinkle { 0%, 100% { scale: 1; rotate: 0deg; opacity: 1; } 50% { scale: .65; rotate: 45deg; opacity: .45; } }
+  @keyframes dBuzz { 0%, 100% { translate: 0 0; } 15% { translate: 2px -3px; } 30% { translate: -2px -5px; } 45% { translate: 3px -2px; } 60% { translate: -1px -6px; } 75% { translate: -3px -2px; } 90% { translate: 1px -1px; } }
   .role { font-size: 15px; font-weight: 700; line-height: 1.25; margin: 0 0 10px; }
   .role .px { font-size: 16px; }
   .bio { color: var(--mute); font-size: 12.5px; line-height: 1.6; margin: 0 0 22px; max-width: 200px; }
@@ -107,15 +122,51 @@
   .winbar i { width: 8px; height: 8px; border-radius: 50%; background: #ff5f57; } .winbar i:nth-child(2) { background: #febc2e; } .winbar i:nth-child(3) { background: #28c840; margin-right: 6px; }
   .winbar em { font-style: normal; margin-left: auto; color: var(--soft); }
   .pond { width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: crosshair; background: #0a323c; touch-action: manipulation; }
-  .mark { display: flex; align-items: center; justify-content: center; gap: .06em; font-size: clamp(64px, 10vw, 128px); font-weight: 800; letter-spacing: -.06em; line-height: 1; margin: 46px 0 16px; }
-  .mark canvas { width: .78em; height: .78em; border-radius: 50%; image-rendering: pixelated; margin: 0 .04em; transform: translateY(.04em); background: var(--chip); box-shadow: 0 0 0 .05em var(--bg), 0 0 0 .075em var(--fg); transition: transform .5s cubic-bezier(.3,1.6,.4,1); }
-  .mark canvas:hover { transform: translateY(.04em) rotate(-12deg) scale(1.06); }
+  .mark { display: flex; align-items: center; justify-content: center; font-size: clamp(64px, 10vw, 128px); font-weight: 800; letter-spacing: -.06em; line-height: 1; margin: 46px 0 16px; }
+  .mark .l { display: inline-block; animation: chIn .9s cubic-bezier(.2,1.5,.35,1) calc(.45s + var(--i) * 75ms) backwards; transition: translate .55s cubic-bezier(.3,1.5,.4,1); }
+  .mark:has(.ava:hover) .lt, .mark:has(.ava.boop) .lt { translate: -.22em 0; }
+  .mark:has(.ava:hover) .rt, .mark:has(.ava.boop) .rt { translate: .22em 0; }
+  @keyframes chIn { from { opacity: 0; transform: translateY(.5em) rotate(10deg) scale(.7); filter: blur(10px); } }
+  .ava { position: relative; flex: none; width: .78em; height: .78em; margin: 0 .1em 0 .06em; transform: translateY(.04em); cursor: copy; letter-spacing: 0; animation: avaIn 1.1s cubic-bezier(.2,1.4,.35,1) .65s backwards; }
+  @keyframes avaIn { from { opacity: 0; transform: translateY(.04em) scale(0) rotate(-220deg); } }
+  .ava canvas { width: 100%; height: 100%; border-radius: 50%; image-rendering: pixelated; background: var(--chip); box-shadow: 0 0 0 .05em var(--bg), 0 0 0 .075em var(--fg); transition: transform .5s cubic-bezier(.3,1.6,.4,1); }
+  .ava:hover canvas { transform: rotate(-12deg) scale(1.06); }
+  .ava.boop canvas { animation: boop .55s cubic-bezier(.3,1.8,.4,1); }
+  @keyframes boop { 30% { scale: .82; } 65% { scale: 1.1; } }
+  .orbit { position: absolute; left: 50%; top: 50%; width: 1.36em; height: 1.36em; margin: -.68em 0 0 -.68em; overflow: visible; pointer-events: none; opacity: 0; scale: .6; transition: opacity .35s, scale .6s cubic-bezier(.3,1.5,.4,1); animation: orbit 10s linear infinite; }
+  .ava:hover .orbit, .ava:focus-visible .orbit, .ava.boop .orbit { opacity: 1; scale: 1; }
+  .orbit text { font: 600 8.5px var(--px); fill: var(--fg); }
+  .orbit text tspan { fill: var(--acc); }
+  @keyframes orbit { to { rotate: 360deg; } }
+  .ava .copied { position: absolute; left: 50%; bottom: 100%; font: 600 15px var(--px); letter-spacing: 0; color: var(--acc); white-space: nowrap; pointer-events: none; animation: rise 1.1s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise { 0% { opacity: 0; translate: -50% 14px; scale: .6; } 20% { opacity: 1; scale: 1.1; } 100% { opacity: 0; translate: -50% -46px; scale: 1; } }
+  /* hero load-in */
+  .hero .pondwin { animation: winIn 1.1s cubic-bezier(.2,1.25,.3,1) .05s backwards; }
+  @keyframes winIn { from { opacity: 0; transform: translateY(-46px) rotate(-9deg) scale(.88); } }
+  .winbar i { animation: dotIn .45s cubic-bezier(.3,1.9,.4,1) backwards; }
+  .winbar i:nth-child(1) { animation-delay: .7s; } .winbar i:nth-child(2) { animation-delay: .78s; } .winbar i:nth-child(3) { animation-delay: .86s; }
+  @keyframes dotIn { from { scale: 0; } }
+  .pond { animation: pondIn 1.3s ease .4s backwards; }
+  @keyframes pondIn { from { opacity: 0; filter: blur(6px) brightness(.4); } }
+  .hero .tag { animation: upIn .9s cubic-bezier(.2,.8,.2,1) 1.05s backwards; }
+  .hero .stats div { animation: upIn .9s cubic-bezier(.2,.8,.2,1) backwards; }
+  .hero .stats div:nth-child(1) { animation-delay: 1.2s; } .hero .stats div:nth-child(2) { animation-delay: 1.3s; } .hero .stats div:nth-child(3) { animation-delay: 1.4s; }
+  @keyframes upIn { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
+  .side > * { animation: upIn .8s cubic-bezier(.2,.8,.2,1) backwards; }
+  .side > :nth-child(2) { animation-delay: .06s; } .side > :nth-child(3) { animation-delay: .12s; } .side > :nth-child(4) { animation-delay: .18s; }
+  .side > :nth-child(5) { animation-delay: .24s; } .side > :nth-child(6) { animation-delay: .3s; } .side > :nth-child(7) { animation-delay: .36s; }
+  /* scroll reveal: rises up when scrolling down, drops in when scrolling back up */
+  .rv:not(.in) { opacity: 0; }
+  .rv.in { animation: rvUp .85s cubic-bezier(.2,.75,.2,1) var(--d, 0ms) backwards; }
+  .rv.in.down { animation-name: rvDown; }
+  @keyframes rvUp { from { opacity: 0; translate: 0 44px; scale: .97; filter: blur(6px); } }
+  @keyframes rvDown { from { opacity: 0; translate: 0 -44px; scale: .97; filter: blur(6px); } }
   .tag { color: var(--mute); font-size: 14px; max-width: 400px; margin: 0 auto; }
   .stats { display: flex; gap: 28px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
   .stats div { display: grid; gap: 1px; }
   .stats b { font-size: 18px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .stats span { font-size: 10.5px; color: var(--soft); font-weight: 600; text-transform: lowercase; }
-  .scrollcue { position: absolute; bottom: 26px; left: 50%; translate: -50% 0; font-family: var(--px); font-size: 12px; color: var(--soft); animation: bob 2.4s ease-in-out infinite; }
+  .scrollcue { position: absolute; bottom: 26px; left: 50%; translate: -50% 0; font-family: var(--px); font-size: 12px; color: var(--soft); animation: bob 2.4s ease-in-out infinite, fade 1s ease 1.8s backwards; }
   @keyframes bob { 50% { transform: translateY(5px); } }
 
   /* selected work carousel */
@@ -391,12 +442,12 @@
         <div class="winbar"><i></i><i></i><i></i>koi pond<em>tap the water to feed them</em></div>
         <canvas class="pond" id="pond" aria-label="A little pixel koi pond. Tap to feed the koi."></canvas>
       </div>
-      <h1 class="mark" aria-label="Draco">dra<canvas id="avaBig" width="22" height="22" aria-hidden="true"></canvas>co</h1>
+      <h1 class="mark" aria-label="Draco"><span class="l lt" style="--i:0" aria-hidden="true">d</span><span class="l lt" style="--i:1" aria-hidden="true">r</span><span class="l lt" style="--i:2" aria-hidden="true">a</span><button type="button" class="ava" id="avaBtn" aria-label="Copy my Discord username, dracoseer" title="copy dracoseer"><canvas id="avaBig" width="22" height="22" aria-hidden="true"></canvas><svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="orbPath" d="M50,50 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0"/></defs><text><textPath href="#orbPath" textLength="246" lengthAdjust="spacing">dracoseer <tspan>✦</tspan> tap to copy <tspan>✦</tspan> dracoseer <tspan>✦</tspan> tap to copy <tspan>✦</tspan></textPath></text></svg></button><span class="l rt" style="--i:3" aria-hidden="true">c</span><span class="l rt" style="--i:4" aria-hidden="true">o</span></h1>
       <p class="tag">animating weight, impact and big moments for Roblox games</p>
       <div class="stats">
         <div><b id="clickN">…</b><span>visitors</span></div>
-        <div><b>2,673</b><span>discord crew</span></div>
-        <div><b>1.89B</b><span>visits on games i've animated for</span></div>
+        <div><b data-count="2673">2,673</b><span>discord crew</span></div>
+        <div><b data-count="1.89" data-dec="2" data-suf="B">1.89B</b><span>visits on games i've animated for</span></div>
       </div>
       <span class="scrollcue">scroll ↓</span>
     </section>
@@ -976,8 +1027,25 @@ const GOALS = [
   $("#goals").innerHTML = GOALS.map((g) => `<li class="${g.status}"><span>${g.status === "done" ? "done ✓" : g.status === "now" ? "now" : "next"}</span><div><b>${esc(g.title)}</b><p>${esc(g.text)}</p></div></li>`).join("");
 
   /* ---------------- copy discord tag ---------------- */
-  $("#copyDiscord").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText("dracoseer"); toast("copied dracoseer"); } catch (e) { toast("discord: dracoseer"); }
+  async function copyTag() { try { await navigator.clipboard.writeText("dracoseer"); toast("copied dracoseer"); } catch (e) { toast("discord: dracoseer"); } }
+  $("#copyDiscord").addEventListener("click", copyTag);
+  // the big avatar in the "draco" title: hover shows dracoseer orbiting it, click copies it
+  let boopT = 0;
+  $("#avaBtn").addEventListener("click", (e) => {
+    const b = e.currentTarget;
+    copyTag();
+    const s = document.createElement("span"); s.className = "copied"; s.textContent = "copied!";
+    b.appendChild(s); setTimeout(() => s.remove(), 1150);
+    b.classList.remove("boop"); void b.offsetWidth; b.classList.add("boop");
+    clearTimeout(boopT); boopT = setTimeout(() => b.classList.remove("boop"), 1600);
+  });
+
+  /* ---------------- hero numbers count up on load ---------------- */
+  if (!reduce) $$("[data-count]").forEach((el) => {
+    const to = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), suf = el.dataset.suf || "";
+    const fmt = (v) => (dec ? v.toFixed(dec) : Math.round(v).toLocaleString()) + suf;
+    el.textContent = fmt(0);
+    setTimeout(() => { const t0 = performance.now(); const tick = (now) => { const k = Math.min(1, (now - t0) / 1500), ez = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * ez); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, 1150);
   });
 
   /* ---------------- visitor counter ---------------- */
@@ -1452,6 +1520,27 @@ const GOALS = [
     msgSend.disabled = false;
   });
   addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!lb.hidden) closeLb(); else if (!msgBox.hidden) msgClose(); });
+
+  /* ---------------- scroll reveal, both directions ---------------- */
+  // An element animates in each time it comes on screen: rising from below when you scroll down,
+  // dropping from above when you scroll back up. It resets once it is fully off screen.
+  if (!reduce && "IntersectionObserver" in window) {
+    const RV = [".sec-head", ".show .frame", ".show .info", "#gamesStrip > *", ".outro > *", ".copy",
+      ".page-head > *", ".pausevids", "#masonry > *", "#contribRows > *", ".label", "#plist > *", ".note", ".terms > *",
+      ".np", "#genres", "#trackList", "#plsGrid > *", ".about > *", ".steps > *", "#goals > *", ".pass"];
+    let lastY = scrollY, scrollingUp = false;
+    addEventListener("scroll", () => { const y = scrollY; if (y !== lastY) scrollingUp = y < lastY; lastY = y; }, { passive: true });
+    const rvIO = new IntersectionObserver((es) => {
+      es.filter((e) => !e.isIntersecting).forEach((e) => e.target.classList.remove("in", "down"));
+      es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).forEach((e, k) => {
+        const t = e.target;
+        t.style.setProperty("--d", Math.min(k, 6) * 75 + "ms");
+        t.classList.toggle("down", scrollingUp && e.boundingClientRect.top < innerHeight * 0.5);
+        t.classList.add("in");
+      });
+    });
+    RV.forEach((sel) => $$(sel).forEach((el) => { el.classList.add("rv"); rvIO.observe(el); }));
+  }
 
   /* ---------------- router ---------------- */
   const PAGES = ["home", "work", "contributions", "prices", "music", "about"];
